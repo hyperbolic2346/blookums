@@ -104,7 +104,7 @@ spec:
           03-migrate:
             image: &image
               repository: ghcr.io/nerdbucketinc/nerdbucket-telemetry
-              tag: main-58288fc-b10 # {"$imagepolicy": "flux-system:nerdbucket-telemetry:tag"}
+              tag: main-7124377-b12 # {"$imagepolicy": "flux-system:nerdbucket-telemetry:tag"}
             args: ["src/migrate.ts"]
             env: &dbEnv
               PGHOST: postgres-rw.databases.svc.cluster.local
