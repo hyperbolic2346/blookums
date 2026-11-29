@@ -1,0 +1,1431 @@
+{
+  "title": "DoomScroller telemetry",
+  "uid": "telemetry-doomscroller",
+  "description": "Anonymous play data from DoomScroller, from telemetry.nerdbucket.org. Days are UTC. Raw events cover the last 13 months; the \"kept for good\" panel reads the daily rollup.",
+  "tags": [
+    "telemetry",
+    "doomscroller"
+  ],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "editable": true,
+  "graphTooltip": 1,
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "refresh": "",
+  "panels": [
+    {
+      "type": "row",
+      "title": "Players",
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "stat",
+      "title": "New installs",
+      "description": "Installs whose first session_start falls in the time range.",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "id": 2,
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT count(*) AS \"new installs\" FROM (SELECT install, min(event_time) AS first_seen FROM events WHERE game = 'doomscroller' AND event = 'session_start' GROUP BY install) f WHERE $__timeFilter(first_seen)"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Active installs",
+      "description": "Installs that sent anything in the time range.",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "id": 3,
+      "gridPos": {
+        "x": 4,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT count(DISTINCT install) AS installs FROM events WHERE game = 'doomscroller' AND $__timeFilter(event_time)"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Sessions",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "id": 4,
+      "gridPos": {
+        "x": 8,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT count(DISTINCT session) AS sessions FROM events WHERE game = 'doomscroller' AND $__timeFilter(event_time)"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Median session",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "id": 5,
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY (CASE WHEN jsonb_typeof(body->'seconds') = 'number' THEN (body->>'seconds')::numeric END)) AS median FROM events WHERE game = 'doomscroller' AND event = 'session_end' AND $__timeFilter(event_time)"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Purchases",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "id": 6,
+      "gridPos": {
+        "x": 16,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT count(*) AS purchases FROM events WHERE game = 'doomscroller' AND event = 'purchase' AND $__timeFilter(event_time)"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Last batch received",
+      "description": "When the newest event for this game reached the server, whatever its own time says.",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeFromNow"
+        },
+        "overrides": []
+      },
+      "id": 7,
+      "gridPos": {
+        "x": 20,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT extract(epoch FROM max(received_at)) * 1000 AS received FROM events WHERE game = 'doomscroller'"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Installs per day",
+      "description": "Active: sent anything that UTC day. New: first session_start that day.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 2,
+            "showPoints": "auto",
+            "stacking": {
+              "mode": "none"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 8,
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(event_time, 1d), count(DISTINCT install) AS \"active installs\" FROM events WHERE game = 'doomscroller' AND $__timeFilter(event_time) GROUP BY 1 ORDER BY 1"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(first_seen, 1d), count(*) AS \"new installs\" FROM (SELECT install, min(event_time) AS first_seen FROM events WHERE game = 'doomscroller' AND event = 'session_start' GROUP BY install) f WHERE $__timeFilter(first_seen) GROUP BY 1 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Session length per day",
+      "description": "From session_end.seconds.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "auto",
+            "stacking": {
+              "mode": "none"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 9,
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(event_time, 1d), percentile_cont(0.5) WITHIN GROUP (ORDER BY (CASE WHEN jsonb_typeof(body->'seconds') = 'number' THEN (body->>'seconds')::numeric END)) AS median, percentile_cont(0.9) WITHIN GROUP (ORDER BY (CASE WHEN jsonb_typeof(body->'seconds') = 'number' THEN (body->>'seconds')::numeric END)) AS \"90th percentile\" FROM events WHERE game = 'doomscroller' AND event = 'session_end' AND $__timeFilter(event_time) GROUP BY 1 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Installs per day, kept for good",
+      "description": "From the daily_activity rollup, which outlives the 13 months of raw events. Refreshed nightly, so today is missing.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "auto",
+            "stacking": {
+              "mode": "none"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 10,
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT day::timestamp AS \"time\", active_installs AS \"active installs\", new_installs AS \"new installs\", sessions FROM daily_activity WHERE game = 'doomscroller' AND $__timeFilter(day::timestamptz) ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "App and OS versions",
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "id": 11,
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT app, os, count(DISTINCT install) AS installs, max(event_time) AS \"last seen\" FROM events WHERE game = 'doomscroller' AND $__timeFilter(event_time) GROUP BY app, os ORDER BY \"last seen\" DESC"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Scrollers, Touch Grass and the pouch",
+      "id": 12,
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "barchart",
+      "title": "Scroller tier at session end",
+      "description": "Each install's latest session_end in the time range: the scroller in use (index into Game.scrollers).",
+      "options": {
+        "xField": "tier",
+        "stacking": "none",
+        "showValue": "never",
+        "xTickLabelSpacing": 50,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 80
+          }
+        },
+        "overrides": []
+      },
+      "id": 13,
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT ((CASE WHEN jsonb_typeof(body->'tier') = 'number' THEN (body->>'tier')::numeric END)::int)::text AS tier, count(*) AS installs FROM (SELECT DISTINCT ON (install) install, body FROM events WHERE game = 'doomscroller' AND event = 'session_end' AND $__timeFilter(event_time) ORDER BY install, event_time DESC, n DESC) v WHERE (CASE WHEN jsonb_typeof(body->'tier') = 'number' THEN (body->>'tier')::numeric END) IS NOT NULL GROUP BY (CASE WHEN jsonb_typeof(body->'tier') = 'number' THEN (body->>'tier')::numeric END)::int ORDER BY (CASE WHEN jsonb_typeof(body->'tier') = 'number' THEN (body->>'tier')::numeric END)::int"
+        }
+      ]
+    },
+    {
+      "type": "barchart",
+      "title": "Pouch fill at session end",
+      "description": "session_end.pouch, percent of the pig's cap, in fifths (80%+ includes full).",
+      "options": {
+        "xField": "fill",
+        "stacking": "none",
+        "showValue": "never",
+        "xTickLabelSpacing": 50,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 80
+          }
+        },
+        "overrides": []
+      },
+      "id": 14,
+      "gridPos": {
+        "x": 12,
+        "y": 22,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT (least(floor((CASE WHEN jsonb_typeof(body->'pouch') = 'number' THEN (body->>'pouch')::numeric END) / 20), 4)::int * 20)::text || '%+' AS fill, count(*) AS sessions FROM events WHERE game = 'doomscroller' AND event = 'session_end' AND (CASE WHEN jsonb_typeof(body->'pouch') = 'number' THEN (body->>'pouch')::numeric END) IS NOT NULL AND $__timeFilter(event_time) GROUP BY least(floor((CASE WHEN jsonb_typeof(body->'pouch') = 'number' THEN (body->>'pouch')::numeric END) / 20), 4) ORDER BY least(floor((CASE WHEN jsonb_typeof(body->'pouch') = 'number' THEN (body->>'pouch')::numeric END) / 20), 4)"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Touch Grass",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "id": 15,
+      "gridPos": {
+        "x": 0,
+        "y": 31,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT count(*) AS touches FROM events WHERE game = 'doomscroller' AND event = 'touch_grass' AND $__timeFilter(event_time)"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Installs that touched grass",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "id": 16,
+      "gridPos": {
+        "x": 4,
+        "y": 31,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT count(DISTINCT install) AS installs FROM events WHERE game = 'doomscroller' AND event = 'touch_grass' AND $__timeFilter(event_time)"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Median run before Touch Grass",
+      "description": "touch_grass.run_s: wall-clock time since the previous Touch Grass (or first launch), offline time included.",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "id": 17,
+      "gridPos": {
+        "x": 8,
+        "y": 31,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY (CASE WHEN jsonb_typeof(body->'run_s') = 'number' THEN (body->>'run_s')::numeric END)) AS median FROM events WHERE game = 'doomscroller' AND event = 'touch_grass' AND $__timeFilter(event_time)"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Median blades per Touch Grass",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "id": 18,
+      "gridPos": {
+        "x": 12,
+        "y": 31,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY (CASE WHEN jsonb_typeof(body->'blades') = 'number' THEN (body->>'blades')::numeric END)) AS median FROM events WHERE game = 'doomscroller' AND event = 'touch_grass' AND $__timeFilter(event_time)"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Touch Grass per day",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 2,
+            "showPoints": "auto",
+            "stacking": {
+              "mode": "none"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 19,
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(event_time, 1d), count(*) AS touches, sum((CASE WHEN jsonb_typeof(body->'blades') = 'number' THEN (body->>'blades')::numeric END)) AS blades FROM events WHERE game = 'doomscroller' AND event = 'touch_grass' AND $__timeFilter(event_time) GROUP BY 1 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "type": "barchart",
+      "title": "Tier when grass was touched",
+      "options": {
+        "xField": "tier",
+        "stacking": "none",
+        "showValue": "never",
+        "xTickLabelSpacing": 50,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 80
+          }
+        },
+        "overrides": []
+      },
+      "id": 20,
+      "gridPos": {
+        "x": 12,
+        "y": 35,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT ((CASE WHEN jsonb_typeof(body->'tier') = 'number' THEN (body->>'tier')::numeric END)::int)::text AS tier, count(*) AS touches FROM events WHERE game = 'doomscroller' AND event = 'touch_grass' AND (CASE WHEN jsonb_typeof(body->'tier') = 'number' THEN (body->>'tier')::numeric END) IS NOT NULL AND $__timeFilter(event_time) GROUP BY (CASE WHEN jsonb_typeof(body->'tier') = 'number' THEN (body->>'tier')::numeric END)::int ORDER BY (CASE WHEN jsonb_typeof(body->'tier') = 'number' THEN (body->>'tier')::numeric END)::int"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Chores, the eye, boosts, looks and Likes",
+      "id": 21,
+      "gridPos": {
+        "x": 0,
+        "y": 44,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "table",
+      "title": "Chores by kind",
+      "description": "stage offered|opened|finished|bailed. Offered minus opened drifted past untouched. A chore left open when the app is closed is neither finished nor bailed.",
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "id": 22,
+      "gridPos": {
+        "x": 0,
+        "y": 45,
+        "w": 16,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT body->>'kind' AS kind, count(*) FILTER (WHERE body->>'stage' = 'offered') AS offered, count(*) FILTER (WHERE body->>'stage' = 'opened') AS opened, count(*) FILTER (WHERE body->>'stage' = 'finished') AS finished, count(*) FILTER (WHERE body->>'stage' = 'bailed') AS bailed, round(100.0 * count(*) FILTER (WHERE body->>'stage' = 'opened') / nullif(count(*) FILTER (WHERE body->>'stage' = 'offered'), 0), 1) AS \"opened %\", round(100.0 * count(*) FILTER (WHERE body->>'stage' = 'finished') / nullif(count(*) FILTER (WHERE body->>'stage' = 'opened'), 0), 1) AS \"finished %\", percentile_cont(0.5) WITHIN GROUP (ORDER BY (CASE WHEN jsonb_typeof(body->'seconds') = 'number' THEN (body->>'seconds')::numeric END)) FILTER (WHERE body->>'stage' = 'finished') AS \"median seconds to finish\" FROM events WHERE game = 'doomscroller' AND event = 'chore' AND $__timeFilter(event_time) GROUP BY 1 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Eye catch rate",
+      "description": "Eyes tapped, out of eyes that were tapped or fell off the screen.",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "id": 23,
+      "gridPos": {
+        "x": 16,
+        "y": 45,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT 100.0 * count(*) FILTER (WHERE body->>'result' = 'caught') / nullif(count(*), 0) AS caught FROM events WHERE game = 'doomscroller' AND event = 'eye' AND $__timeFilter(event_time)"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "The eye per day",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 2,
+            "showPoints": "auto",
+            "stacking": {
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 24,
+      "gridPos": {
+        "x": 0,
+        "y": 53,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(event_time, 1d), count(*) FILTER (WHERE body->>'result' = 'caught') AS caught, count(*) FILTER (WHERE body->>'result' = 'missed') AS missed FROM events WHERE game = 'doomscroller' AND event = 'eye' AND $__timeFilter(event_time) GROUP BY 1 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "2x boost by source",
+      "description": "via ad (a real rewarded video) | pass (the Doom Pass perk, no ad) | house (the in-house placeholder when no ad was loaded).",
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "id": 25,
+      "gridPos": {
+        "x": 12,
+        "y": 53,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT body->>'via' AS via, count(*) AS boosts, count(DISTINCT install) AS installs FROM events WHERE game = 'doomscroller' AND event = 'boost' AND $__timeFilter(event_time) GROUP BY 1 ORDER BY 2 DESC"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Theme in use",
+      "description": "Each install's latest session_start in the time range. A look is the five worn slot ids: palette, eye, chores, dressing, feed.",
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "id": 26,
+      "gridPos": {
+        "x": 0,
+        "y": 61,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT body->>'theme' AS theme, count(*) AS installs FROM (SELECT DISTINCT ON (install) install, body FROM events WHERE game = 'doomscroller' AND event = 'session_start' AND $__timeFilter(event_time) ORDER BY install, event_time DESC, n DESC) v GROUP BY 1 ORDER BY 2 DESC"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Likes earned and spent",
+      "description": "dir earned|spent. what is the deed for earned (daily, chore, unit, grass, streak) and the pack id for spent.",
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "id": 27,
+      "gridPos": {
+        "x": 12,
+        "y": 61,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT body->>'dir' AS dir, body->>'what' AS what, count(*) AS times, sum((CASE WHEN jsonb_typeof(body->'amount') = 'number' THEN (body->>'amount')::numeric END)) AS likes, count(DISTINCT install) AS installs FROM events WHERE game = 'doomscroller' AND event = 'likes' AND $__timeFilter(event_time) GROUP BY 1, 2 ORDER BY 1, 4 DESC"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Likes per day",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 2,
+            "showPoints": "auto",
+            "stacking": {
+              "mode": "none"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 28,
+      "gridPos": {
+        "x": 0,
+        "y": 69,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(event_time, 1d), sum((CASE WHEN jsonb_typeof(body->'amount') = 'number' THEN (body->>'amount')::numeric END)) FILTER (WHERE body->>'dir' = 'earned') AS earned, sum((CASE WHEN jsonb_typeof(body->'amount') = 'number' THEN (body->>'amount')::numeric END)) FILTER (WHERE body->>'dir' = 'spent') AS spent FROM events WHERE game = 'doomscroller' AND event = 'likes' AND $__timeFilter(event_time) GROUP BY 1 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Theme changes",
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "id": 29,
+      "gridPos": {
+        "x": 12,
+        "y": 69,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT body->>'from' AS \"from\", body->>'to' AS \"to\", count(*) AS changes, count(DISTINCT install) AS installs FROM events WHERE game = 'doomscroller' AND event = 'theme_change' AND $__timeFilter(event_time) GROUP BY 1, 2 ORDER BY 3 DESC"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Data flow",
+      "id": 30,
+      "gridPos": {
+        "x": 0,
+        "y": 77,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "stat",
+      "title": "Oldest raw event",
+      "description": "By the earlier of its own time and its arrival. The nightly job deletes anything past 13 months, so this should never read more than about 13 months ago.",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeFromNow"
+        },
+        "overrides": []
+      },
+      "id": 31,
+      "gridPos": {
+        "x": 0,
+        "y": 78,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT extract(epoch FROM min(least(event_time, received_at))) * 1000 AS oldest FROM events WHERE game = 'doomscroller'"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Raw events stored",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "id": 32,
+      "gridPos": {
+        "x": 4,
+        "y": 78,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT count(*) AS events FROM events WHERE game = 'doomscroller'"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Events received per day, by name",
+      "description": "By arrival time, not event time: a backlog sent after days offline shows up on the day it arrived.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 2,
+            "showPoints": "auto",
+            "stacking": {
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 33,
+      "gridPos": {
+        "x": 8,
+        "y": 78,
+        "w": 16,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "telemetry-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "telemetry-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(received_at, 1d), event AS metric, count(*) AS value FROM events WHERE game = 'doomscroller' AND $__timeFilter(received_at) GROUP BY 1, 2 ORDER BY 1"
+        }
+      ]
+    }
+  ]
+}

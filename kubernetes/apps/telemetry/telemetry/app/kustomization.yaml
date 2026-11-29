@@ -21,6 +21,7 @@ configMapGenerator:
     files:
       - ./dashboards/screwed.json
       - ./dashboards/teeter.json
+      - ./dashboards/doomscroller.json
       - ./dashboards/store.json
 generatorOptions:
   disableNameSuffixHash: true
