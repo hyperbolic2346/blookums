@@ -78,12 +78,12 @@ spec:
     - name: external
       namespace: kube-system
       sectionName: https-sutler
-    # The same listener under its new name: the gateway renames
-    # https-sutler to https-nerdbucket next, then the entry above goes.
+    # The listener's name since the rename; the https-sutler entry above is
+    # left over from it and goes in the next step.
     - name: external
       namespace: kube-system
       sectionName: https-nerdbucket
-  hostnames: ["tally.${SECRET_DOMAIN_SUTLER}"]
+  hostnames: ["tally.${SECRET_DOMAIN_NERDBUCKET}"]
   rules:
     - backendRefs:
         - name: tally-web

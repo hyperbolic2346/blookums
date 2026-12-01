@@ -1,7 +1,7 @@
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
 #
-# Telemetry for Screwed and Teeter, plus App Store download reports: POST https://telemetry.${SECRET_DOMAIN_SUTLER}/v2/batch.
+# Telemetry for Screwed and Teeter, plus App Store download reports: POST https://telemetry.${SECRET_DOMAIN_NERDBUCKET}/v2/batch.
 # Plan: hyperbolic2346/teeter docs/telemetry.md (issue #48). Source and image:
 # NerdbucketInc/nerdbucket-telemetry.
 #
@@ -10,7 +10,7 @@
 #   - dependsOn external-secrets-stores: the superuser login and the GHCR pull token come
 #     from 1Password;
 #   - dependsOn grafana-operator: the data source and dashboards are its resources;
-#   - postBuild.substituteFrom: the hostname uses ${SECRET_DOMAIN_SUTLER}.
+#   - postBuild.substituteFrom: the hostname uses ${SECRET_DOMAIN_NERDBUCKET}.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:

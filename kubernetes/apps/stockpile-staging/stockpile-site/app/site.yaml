@@ -83,7 +83,7 @@ spec:
       targetPort: http
 ---
 # INTERNAL gateway only (home network). The name is on the sutler domain,
-# which the internal gateway serves through its https-sutler listener
+# which the internal gateway serves through its https-nerdbucket listener
 # (kube-system/cilium/gateway/internal.yaml). Nothing on the external gateway
 # or the Cloudflare tunnel names this host, so it has no public path.
 apiVersion: gateway.networking.k8s.io/v1
@@ -95,12 +95,12 @@ spec:
     - name: internal
       namespace: kube-system
       sectionName: https-sutler
-    # The same listener under its new name: the gateway renames
-    # https-sutler to https-nerdbucket next, then the entry above goes.
+    # The listener's name since the rename; the https-sutler entry above is
+    # left over from it and goes in the next step.
     - name: internal
       namespace: kube-system
       sectionName: https-nerdbucket
-  hostnames: ["stockpile-info.${SECRET_DOMAIN_SUTLER}"]
+  hostnames: ["stockpile-info.${SECRET_DOMAIN_NERDBUCKET}"]
   rules:
     - backendRefs:
         - name: stockpile-site

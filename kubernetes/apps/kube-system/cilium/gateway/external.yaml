@@ -37,17 +37,17 @@ spec:
         certificateRefs:
           - kind: Secret
             name: ${SECRET_DOMAIN/./-}-production-tls
-    - name: https-sutler
+    - name: https-nerdbucket
       protocol: HTTPS
       port: 443
-      hostname: "*.${SECRET_DOMAIN_SUTLER}"
+      hostname: "*.${SECRET_DOMAIN_NERDBUCKET}"
       allowedRoutes:
         namespaces:
           from: All
       tls:
         certificateRefs:
           - kind: Secret
-            name: ${SECRET_DOMAIN_SUTLER/./-}-production-tls
+            name: ${SECRET_DOMAIN_NERDBUCKET/./-}-production-tls
     # A wildcard listener does not match the apex, so the bare domain (the
     # store's canonical URL) needs its own listener alongside the wildcard.
     - name: https-maison-flacon-bare
