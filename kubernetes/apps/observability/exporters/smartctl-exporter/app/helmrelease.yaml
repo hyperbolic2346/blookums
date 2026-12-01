@@ -20,6 +20,10 @@ spec:
     keepHistory: false
   values:
     fullnameOverride: *app
+    image:
+      # v0.15.0 returns HTTP 500 on SAS/SCSI drives (unregistered descriptors,
+      # prometheus-community/smartctl_exporter#417). Unpin once fixed upstream.
+      tag: v0.14.0
     serviceMonitor:
       enabled: true
     prometheusRules:
