@@ -282,6 +282,11 @@ spec:
             # Sutler's apex has its own TLS listener on the external gateway
             # (the plain `https` listener only matches *.${SECRET_DOMAIN}).
             sectionName: https-sutler
+          # The same listener under its new name: the gateway renames
+          # https-sutler to https-nerdbucket next, then the entry above goes.
+          - name: external
+            namespace: kube-system
+            sectionName: https-nerdbucket
         rules:
           # Keep metrics on the internal network: the ServiceMonitor scrapes the
           # api Service directly, so the gateway answers /api/metrics itself
