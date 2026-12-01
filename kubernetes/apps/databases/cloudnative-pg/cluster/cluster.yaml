@@ -7,7 +7,7 @@ metadata:
   namespace: databases
 spec:
   instances: 3
-  imageName: ghcr.io/cloudnative-pg/postgresql:16.16-system-bookworm@sha256:83525cc7988e0340d9cae6fc06543944fd83c4dbb6bee14609fab18ccd23f88b
+  imageName: ghcr.io/cloudnative-pg/postgresql:16.16-system-bookworm@sha256:744109269d57d383f2612d85a7e4276856254a23310a43e64513c6376a6cd08c
   enableSuperuserAccess: true
   primaryUpdateStrategy: unsupervised
   bootstrap:
