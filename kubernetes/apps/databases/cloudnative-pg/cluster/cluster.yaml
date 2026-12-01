@@ -7,7 +7,7 @@ metadata:
   namespace: databases
 spec:
   instances: 3
-  imageName: ghcr.io/cloudnative-pg/postgresql:16.16-system-bookworm@sha256:83525cc7988e0340d9cae6fc06543944fd83c4dbb6bee14609fab18ccd23f88b
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-bookworm@sha256:d825d5e01fb77bb25219f5273b569bdd6011b4268d6aa7af1dd8dce25228cf45
   enableSuperuserAccess: true
   primaryUpdateStrategy: unsupervised
   bootstrap:
@@ -151,7 +151,12 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: postgres
-        serverName: postgres
+        # One archive per Postgres major: pg_upgrade starts a new system id
+        # at timeline 1, and the plugin does not separate archives itself.
+        # Change this in the same commit as a major imageName change.
+        # The PostgreSQL 16 archive (up to the upgrade) is serverName
+        # `postgres`.
+        serverName: postgres-pg18
   monitoring:
     enablePodMonitor: true
   resources:
