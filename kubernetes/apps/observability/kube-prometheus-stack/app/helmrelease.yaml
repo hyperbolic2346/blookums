@@ -9,6 +9,14 @@ spec:
     kind: OCIRepository
     name: kube-prometheus-stack
   interval: 1h
+  # Helm never upgrades CRDs by itself, and without this Flux skips them too:
+  # the monitoring.coreos.com CRDs sat at operator 0.85 (applied by hand at
+  # bootstrap) while the operator went to 0.94. With this, Flux replaces them
+  # with the chart's own before each install or upgrade.
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
   values:
     crds:
       enabled: true
