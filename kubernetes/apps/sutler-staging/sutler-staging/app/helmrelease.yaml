@@ -11,8 +11,8 @@
 #   - its own database (sutler_staging) on the shared CNPG cluster
 #   - its own 1Password item, with GunBroker SANDBOX credentials only
 #   - its own Redis, so BullMQ jobs can't cross over
-#   - sutler-staging.${SECRET_DOMAIN_SUTLER}, covered by the same wildcard TLS
-#     listener as prod (https-sutler matches *.${SECRET_DOMAIN_SUTLER})
+#   - sutler-staging.${SECRET_DOMAIN_NERDBUCKET}, covered by the same wildcard TLS
+#     listener as prod (https-nerdbucket matches *.${SECRET_DOMAIN_NERDBUCKET})
 #
 # Rebuilding its data (needs a catalog first — let the worker sync, or run
 # rsr:sync):
@@ -88,7 +88,7 @@ spec:
               # pull RSR on a schedule; a third set of periodic FTPS logins just so a
               # staging box has fresh data is a bad trade. It takes a catalog copy instead.
               SYNC_SCHEDULE_ENABLED: "false"
-              AUTH_CALLBACK_URL: "https://sutler-staging.${SECRET_DOMAIN_SUTLER}/api/auth/google/callback"
+              AUTH_CALLBACK_URL: "https://sutler-staging.${SECRET_DOMAIN_NERDBUCKET}/api/auth/google/callback"
               # AUTH_JWT_SECRET (1Password field AUTH_SESSION_SECRET) shorter than
               # 32 characters is a startup error instead of a warning.
               AUTH_REQUIRE_STRONG_SECRET: "true"
@@ -191,7 +191,7 @@ spec:
               repository: ghcr.io/nerdbucketinc/sutler-web
               tag: main-bd8ad54-b1007 # {"$imagepolicy": "flux-system:sutler-web-staging:tag"}
             env:
-              PUBLIC_API_URL: "https://sutler-staging.${SECRET_DOMAIN_SUTLER}"
+              PUBLIC_API_URL: "https://sutler-staging.${SECRET_DOMAIN_NERDBUCKET}"
               # No Umami here on purpose — the web app only emits analytics when
               # BOTH vars are set, so staging traffic stays out of prod's stats.
               PORT: "3000"
@@ -261,15 +261,15 @@ spec:
             port: 6379
     route:
       app:
-        hostnames: ["sutler-staging.${SECRET_DOMAIN_SUTLER}"]
+        hostnames: ["sutler-staging.${SECRET_DOMAIN_NERDBUCKET}"]
         parentRefs:
           - name: external
             namespace: kube-system
             # Sutler's apex has its own TLS listener on the external gateway
             # (the plain `https` listener only matches *.${SECRET_DOMAIN}).
             sectionName: https-sutler
-          # The same listener under its new name: the gateway renames
-          # https-sutler to https-nerdbucket next, then the entry above goes.
+          # The listener's name since the rename; the https-sutler entry above is
+          # left over from it and goes in the next step.
           - name: external
             namespace: kube-system
             sectionName: https-nerdbucket

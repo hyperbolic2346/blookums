@@ -8,7 +8,7 @@ resources:
   - ./certificate-fierypyropixy.yaml
   - ./certificate-joltwagon.yaml
   - ./certificate-maison-flacon.yaml
-  - ./certificate-sutler.yaml
+  - ./certificate-nerdbucket.yaml
   - ./external.yaml
   - ./https-redirect.yaml
   - ./internal.yaml

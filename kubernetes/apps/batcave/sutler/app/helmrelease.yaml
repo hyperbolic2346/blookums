@@ -73,7 +73,7 @@ spec:
             env:
               API_PORT: "8000"
               REDIS_URL: "redis://sutler-redis.batcave.svc.cluster.local:6379"
-              AUTH_CALLBACK_URL: "https://sutler.${SECRET_DOMAIN_SUTLER}/api/auth/google/callback"
+              AUTH_CALLBACK_URL: "https://sutler.${SECRET_DOMAIN_NERDBUCKET}/api/auth/google/callback"
               # AUTH_JWT_SECRET (1Password field AUTH_SESSION_SECRET) shorter than
               # 32 characters is a startup error instead of a warning.
               AUTH_REQUIRE_STRONG_SECRET: "true"
@@ -83,7 +83,7 @@ spec:
               # character — pinned here rather than derived. Its verification
               # token is a secret (EBAY_ACCOUNT_DELETION_TOKEN, via envFrom);
               # unset token = the routes 404 and eBay's validation fails.
-              EBAY_ACCOUNT_DELETION_ENDPOINT: "https://sutler.${SECRET_DOMAIN_SUTLER}/api/marketplaces/ebay/account-deletion"
+              EBAY_ACCOUNT_DELETION_ENDPOINT: "https://sutler.${SECRET_DOMAIN_NERDBUCKET}/api/marketplaces/ebay/account-deletion"
               # Temporary application flag; removed in a later change.
               SECRETS_MIGRATION_ALLOW_PLAINTEXT: "true"
             envFrom: *envFrom
@@ -202,7 +202,7 @@ spec:
               repository: ghcr.io/nerdbucketinc/sutler-web
               tag: 0.47.0 # {"$imagepolicy": "flux-system:sutler-web:tag"}
             env:
-              PUBLIC_API_URL: "https://sutler.${SECRET_DOMAIN_SUTLER}"
+              PUBLIC_API_URL: "https://sutler.${SECRET_DOMAIN_NERDBUCKET}"
               # Self-hosted Umami analytics (observability namespace). The
               # website id is NOT a secret (it ships in page source); create
               # the website in the Umami dashboard and paste its id here.
@@ -275,15 +275,15 @@ spec:
             port: 6379
     route:
       app:
-        hostnames: ["sutler.${SECRET_DOMAIN_SUTLER}"]
+        hostnames: ["sutler.${SECRET_DOMAIN_NERDBUCKET}"]
         parentRefs:
           - name: external
             namespace: kube-system
             # Sutler's apex has its own TLS listener on the external gateway
             # (the plain `https` listener only matches *.${SECRET_DOMAIN}).
             sectionName: https-sutler
-          # The same listener under its new name: the gateway renames
-          # https-sutler to https-nerdbucket next, then the entry above goes.
+          # The listener's name since the rename; the https-sutler entry above is
+          # left over from it and goes in the next step.
           - name: external
             namespace: kube-system
             sectionName: https-nerdbucket

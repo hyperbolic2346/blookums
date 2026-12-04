@@ -18,7 +18,7 @@ metadata:
     external-dns.kubernetes.io/cloudflare-proxied: "false"
 spec:
   endpoints:
-    - dnsName: "stockpile-info.${SECRET_DOMAIN_SUTLER}"
+    - dnsName: "stockpile-info.${SECRET_DOMAIN_NERDBUCKET}"
       recordType: A
       recordTTL: 300
       targets: ["192.168.14.52"]

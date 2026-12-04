@@ -87,7 +87,7 @@ spec:
             summary: >-
               A sale has waited {{ $value | humanizeDuration }} for you to
               place it at the distributor by hand (DRY_RUN). The exact payload
-              is on the row: https://sutler.${SECRET_DOMAIN_SUTLER}/orders
+              is on the row: https://sutler.${SECRET_DOMAIN_NERDBUCKET}/orders
         - alert: SutlerManualOrderOverdue
           expr: max without (pod, instance) (sutler_oldest_manual_placement_age_seconds) > 86400
           for: 15m
@@ -109,7 +109,7 @@ spec:
             summary: >-
               Order {{ $labels.external_order_id }} ({{ $labels.marketplace }})
               needs you — blocked {{ $value | humanizeDuration }}. Reason is on
-              the row: https://sutler.${SECRET_DOMAIN_SUTLER}/orders
+              the row: https://sutler.${SECRET_DOMAIN_NERDBUCKET}/orders
         - alert: SutlerOrderUnshippedNamed
           expr: max without (pod, instance) (sutler_open_order_age_seconds{status=~"SUBMITTED|CONFIRMED"}) > 86400
           for: 30m
@@ -251,7 +251,7 @@ spec:
               polled 2026-09-16, so this means the config was reset or the
               poll is not being scheduled. SutlerOrderPollStale cannot fire —
               it keys off a timestamp that does not exist:
-              https://sutler.${SECRET_DOMAIN_SUTLER}/orders
+              https://sutler.${SECRET_DOMAIN_NERDBUCKET}/orders
     - name: sutler.sanity
       rules:
         - alert: SutlerFeedTruncated
@@ -382,7 +382,7 @@ spec:
               {{ $value }} {{ $labels.marketplace }} listing(s) failed to end
               and are still purchasable — end them on the marketplace
               directly, then clear the row. Oversell risk while this is up:
-              https://sutler.${SECRET_DOMAIN_SUTLER}/listings
+              https://sutler.${SECRET_DOMAIN_NERDBUCKET}/listings
         - alert: SutlerListingLiveNotListable
           expr: >-
             max without (pod, instance)
@@ -397,7 +397,7 @@ spec:
               or channel-blocked) and nothing has ended them. A buyer can order
               these right now and we cannot ship. End them, or check whether
               auto-list is running for that channel:
-              https://sutler.${SECRET_DOMAIN_SUTLER}/whitelist
+              https://sutler.${SECRET_DOMAIN_NERDBUCKET}/whitelist
         # SutlerListingErrors says an ERROR row EXISTS; this says one has been
         # sitting there for a day, which is a different failure — nobody is
         # working the queue — and it names the channel that is stalled.
@@ -413,7 +413,7 @@ spec:
               A {{ $labels.marketplace }} listing has been in ERROR for
               {{ $value | humanizeDuration }} with nobody clearing it — that
               inventory has earned nothing for a day and the publish will not
-              retry itself: https://sutler.${SECRET_DOMAIN_SUTLER}/listings
+              retry itself: https://sutler.${SECRET_DOMAIN_NERDBUCKET}/listings
         # Twin of SutlerReconcileNotRunning, one gauge over: that one uses
         # last_pass (a pass of ANY outcome) and catches the reconciler being
         # dead. This uses last_run (a pass that actually DID something), so it
@@ -431,7 +431,7 @@ spec:
               No reconcile pass has RUN for {{ $labels.marketplace }} in 2h+ —
               it is either not being called or skipping every pass. Nothing
               will list, reprice, or end a listing on that channel until it
-              does: https://sutler.${SECRET_DOMAIN_SUTLER}/listings
+              does: https://sutler.${SECRET_DOMAIN_NERDBUCKET}/listings
     - name: sutler.autolist
       rules:
         - alert: SutlerReconcileMassEnding

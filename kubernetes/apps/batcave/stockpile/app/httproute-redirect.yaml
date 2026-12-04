@@ -18,5 +18,5 @@ spec:
           # matches X-Forwarded-Proto != https, so on this https listener
           # nothing matched and every request got a 404.
           requestRedirect:
-            hostname: "stockpile.${SECRET_DOMAIN_SUTLER}"
+            hostname: "stockpile.${SECRET_DOMAIN_NERDBUCKET}"
             statusCode: 301
