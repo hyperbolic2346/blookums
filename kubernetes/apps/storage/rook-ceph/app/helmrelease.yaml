@@ -33,6 +33,15 @@ spec:
       enableRbdDriver: true
       # enableCephfsSnapshotter: true
       enableCsiOperator: true
+      # Rook 1.21 no longer picks the CSI images, and the CSI operator's own
+      # default (cephcsi v3.18.x) is built for x86-64-v3: it dies at start on
+      # the control-plane NUCs (Celeron N5105, no AVX/AVX2) with "CPU does not
+      # support x86-64-v3", which leaves those nodes unable to mount Ceph
+      # volumes. v3.17.1 is the last image that ran on them. Do not raise this
+      # past 3.17.x while the NUCs are in the cluster.
+      cephcsi:
+        repository: quay.io/cephcsi/cephcsi
+        tag: v3.17.1
       enableGrpcMetrics: false
       readAffinity:
         enabled: true
