@@ -42,6 +42,15 @@ spec:
           - name: severity
             value: critical
             matchType: =
+      # A rule labelled notify="quiet" is something to get to, not an
+      # emergency: one normal-priority push when it starts, no "resolved"
+      # push, and a reminder only if it's still true a week later.
+      - receiver: pushover-quiet
+        repeatInterval: 7d
+        matchers:
+          - name: notify
+            value: quiet
+            matchType: =
       - receiver: pushover
         matchers:
           - name: severity
@@ -76,7 +85,7 @@ spec:
     - name: pushover
       pushoverConfigs:
         - html: true
-          message: |-
+          message: &pushover_message |-
             {{- range .Alerts }}
               {{- if ne .Annotations.description "" }}
                 {{ .Annotations.description }}
@@ -99,8 +108,25 @@ spec:
             {{ if eq .Status "firing" }}1{{ else }}0{{ end }}
           sendResolved: true
           sound: gamelan
-          title: >-
+          title: &pushover_title >-
             [{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] {{ .CommonLabels.alertname }}
+          ttl: 86400s
+          token:
+            name: alertmanager-secret
+            key: ALERTMANAGER_PUSHOVER_TOKEN
+          userKey:
+            name: alertmanager-secret
+            key: PUSHOVER_USER_KEY
+          urlTitle: View in Alertmanager
+    # The same push at normal priority (no bypass of quiet hours), and nothing
+    # when it clears. The route sets how often it repeats.
+    - name: pushover-quiet
+      pushoverConfigs:
+        - html: true
+          message: *pushover_message
+          priority: "0"
+          sendResolved: false
+          title: *pushover_title
           ttl: 86400s
           token:
             name: alertmanager-secret

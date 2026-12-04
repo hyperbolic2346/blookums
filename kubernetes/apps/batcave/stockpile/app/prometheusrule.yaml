@@ -226,16 +226,41 @@ spec:
     # the channel, the environment and fixed words, never a buyer or an order
     # number: the order itself is on Needs attention. Pushover routing is the
     # cluster's (warning and critical page; critical also goes to Discord).
+    #
+    # notify="quiet" (the cluster's Alertmanager route): one normal-priority
+    # push when the alert starts, none when it clears, a reminder after a week.
+    # For things that wait on somebody else for days (a return in the mail, a
+    # distributor that hasn't shipped): they need a person eventually, and a
+    # push every 12 hours doesn't make the mail faster.
     - name: stockpile.orders
       rules:
+        # Flagged orders the shop itself has to act on: all the flagged ones,
+        # less those marked as waiting on somebody else (stockpile's "Waiting
+        # on", series stockpile_orders_waiting). Until a stockpile release
+        # reports that series, this is simply every flagged order.
+        - record: stockpile:orders_needing_person
+          expr: >-
+            (
+              max without (pod, instance) (stockpile_orders{status="NEEDS_ATTENTION", sandbox="false"})
+              - on (shop, sandbox) group_left ()
+              max without (pod, instance) (stockpile_orders_waiting{sandbox="false"})
+            )
+            or
+            max without (pod, instance) (stockpile_orders{status="NEEDS_ATTENTION", sandbox="false"})
+        # Speaks when that number ROSE (a new order was flagged, or one stopped
+        # waiting), not for as long as anything is flagged: an order waiting
+        # days for a return would otherwise page all that time and hide the
+        # next one. True from the rise until 45 minutes after it.
         - alert: StockpileOrderNeedsAttention
-          expr: max without (pod, instance) (stockpile_orders{status="NEEDS_ATTENTION", sandbox="false"}) > 0
+          expr: >-
+            stockpile:orders_needing_person
+              > min_over_time(stockpile:orders_needing_person[45m])
           for: 15m
-          labels: { severity: warning }
+          labels: { severity: warning, notify: quiet }
           annotations:
             summary: >-
-              {{ $value }} {{ $labels.shop }} order(s) flagged for a person. The
-              reason is on each one in Needs attention.
+              A {{ $labels.shop }} order was just flagged for a person
+              ({{ $value }} flagged now). The reason is on it in Needs attention.
         # A drop-ship order (every line sold from a drop-ship listing), paid,
         # that nobody has chosen a source for. Orders for the shop's own stock
         # sit in NEW while the shop works them, so they don't page.
@@ -250,9 +275,15 @@ spec:
               Open it in Orders.
         - alert: StockpileDropShipUnshipped
           # 24h, as sutler's: 48h spends the marketplace's handling window first.
-          expr: max without (pod, instance) (stockpile_dropship_oldest_unshipped_age_seconds) > 86400
+          # Allen Arms routinely takes days to ship, so it gets 5 days
+          # (the series carries `vendor` once stockpile reports it; before
+          # that, every order is on the 24h line).
+          expr: >-
+            max without (pod, instance) (stockpile_dropship_oldest_unshipped_age_seconds{vendor!="allenarms"}) > 86400
+            or
+            max without (pod, instance) (stockpile_dropship_oldest_unshipped_age_seconds{vendor="allenarms"}) > 432000
           for: 30m
-          labels: { severity: warning }
+          labels: { severity: warning, notify: quiet }
           annotations:
             summary: >-
               A {{ $labels.shop }} drop-ship order placed with a distributor
