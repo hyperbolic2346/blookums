@@ -12,5 +12,4 @@ Each directory is optional and therefore might not created by default.
 - `global/`: patches that are applied to both the controller and worker configurations
 - `controller/`: patches that are applied to the controller configurations
 - `worker/`: patches that are applied to the worker configurations
-- `boss/`: patches for the nodes that boot from a Dell BOSS virtual disk, listed under each of those nodes in `talconfig.yaml`
 - `${node-hostname}/`: patches that are applied to the node with the specified name
