@@ -299,6 +299,11 @@ spec:
           - name: external
             namespace: kube-system
             sectionName: https-sutler
+          # The same listener under its new name: the gateway renames
+          # https-sutler to https-nerdbucket next, then the entry above goes.
+          - name: external
+            namespace: kube-system
+            sectionName: https-nerdbucket
         rules:
           # /api -> NestJS backend (more specific prefix wins per Gateway API)
           - matches:
