@@ -124,8 +124,6 @@ nodes:
       secureboot: false
     talosImageURL: factory.talos.dev/installer/376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba
     controlPlane: false
-    patches:
-      - "@./patches/boss/machine-udev.yaml"
     networkInterfaces:
       - deviceSelector:
           hardwareAddr: "e4:1d:2d:2c:84:e0"
@@ -147,8 +145,6 @@ nodes:
       secureboot: false
     talosImageURL: factory.talos.dev/installer/376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba
     controlPlane: false
-    patches:
-      - "@./patches/boss/machine-udev.yaml"
     networkInterfaces:
       - deviceSelector:
           hardwareAddr: "e4:1d:2d:7f:9f:e0"
@@ -169,8 +165,6 @@ nodes:
     # extraKernelArgs: [libata.force=15.00:noncq]. Must match the live node.
     talosImageURL: factory.talos.dev/installer/763d90d9415b6524f7a120cf66e0bb9e69101370c1a29d10ba6b247b5bf4a75f
     controlPlane: false
-    patches:
-      - "@./patches/boss/machine-udev.yaml"
     networkInterfaces:
       - deviceSelector:
           hardwareAddr: "f8:f2:1e:3a:0b:c8"
