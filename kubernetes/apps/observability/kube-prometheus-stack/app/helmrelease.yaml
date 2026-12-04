@@ -35,6 +35,10 @@ spec:
         alertmanagerConfiguration:
           name: alertmanager
         externalUrl: https://alertmanager.${SECRET_DOMAIN}
+        # Must outlast the longest repeatInterval (the notify="quiet" route's
+        # 7d, alertmanager.yaml). Alertmanager forgets what it has sent after
+        # this long, and at the default 120h it would repeat that push early.
+        retention: 240h
         storage:
           volumeClaimTemplate:
             spec:
