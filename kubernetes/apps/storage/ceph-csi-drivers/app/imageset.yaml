@@ -1,0 +1,22 @@
+---
+# The image the Ceph CSI plugins run, in a ConfigMap Rook does not own.
+#
+# The CSI operator's default (cephcsi v3.18.x) is built for x86-64-v3 and dies
+# at start on the control-plane NUCs (Celeron N5105, no AVX/AVX2) with "CPU
+# does not support x86-64-v3", which leaves those nodes unable to mount Ceph
+# volumes. v3.17.1 is the last image that ran on them. Do not raise this past
+# 3.17.x while the NUCs run a CSI node plugin.
+#
+# It lives here, not in rook-csi-operator-image-set-configmap, because the Rook
+# 1.21 operator empties that one every time it starts ("detected stale v1.20
+# CSI images ... resetting to empty"): a pin there lasts until the next
+# operator restart (seen twice on 2026-12-04). Keys left out (provisioner,
+# attacher, resizer, snapshotter, registrar, addons) take the CSI operator's
+# defaults.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cephcsi-image-set
+  namespace: storage
+data:
+  plugin: quay.io/cephcsi/cephcsi:v3.17.1
