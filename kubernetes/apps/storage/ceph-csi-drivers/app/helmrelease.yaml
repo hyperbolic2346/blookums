@@ -29,14 +29,16 @@ spec:
   # Required by Rook v1.20: this chart provisions the CSI driver ServiceAccounts
   # and RBAC (the rook-ceph operator chart no longer does). Values follow Rook's
   # recommended ceph-csi-drivers/values.yaml with the operator namespace (rook-ceph)
-  # replaced by ours (storage). Driver names match the existing Driver CRs and the
-  # rook-csi-operator-image-set-configmap the operator already uses.
+  # replaced by ours (storage). Driver names match the existing Driver CRs.
+  # imageSet points at our own ConfigMap (imageset.yaml, which says why), both
+  # as the default and on each driver: Rook's
+  # rook-csi-operator-image-set-configmap cannot hold a pin.
   values:
     operatorConfig:
       namespace: storage
       driverSpecDefaults:
         imageSet:
-          name: rook-csi-operator-image-set-configmap
+          name: cephcsi-image-set
         nodePlugin:
           priorityClassName: system-node-critical
         controllerPlugin:
@@ -51,6 +53,8 @@ spec:
       rbd:
         enabled: true
         name: storage.rbd.csi.ceph.com
+        imageSet:
+          name: cephcsi-image-set
         # Must be pinned like tolerations: without it the rbd Driver CR got
         # snapshotPolicy: none, dropping the csi-snapshotter sidecar. VolSync
         # snapshot deletes then hang forever and every -r2 backup stalls.
@@ -63,6 +67,8 @@ spec:
       cephfs:
         enabled: true
         name: storage.cephfs.csi.ceph.com
+        imageSet:
+          name: cephcsi-image-set
         snapshotPolicy: volumeSnapshot
         nodePlugin:
           tolerations:
