@@ -61,12 +61,16 @@ spec:
               operator: In
               values:
                 - batcave
+                - ci
                 - home
+                - maison-flacon
                 - media
                 - observability
                 - pixy
+                - stockpile-staging
                 - sutler-staging
                 - tally
+                - telemetry
       toPorts:
         - ports:
             - port: "5432"
