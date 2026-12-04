@@ -1,0 +1,11 @@
+# Cap I/O to Dell BOSS virtual disks at 1280 KiB, the kernel's default before
+# 6.18. Newer kernels send up to 4 MiB, and upstream reports that "DELLBOSS VD"
+# firmware MV.R00-0 (what asok reports) times out on 4 MiB requests:
+# https://github.com/torvalds/linux/commit/2e9832713631
+#
+# Remove this once Talos ships a kernel with that commit (6.18.57 does not have
+# it). Talos loads udev rules only at boot, so a change here needs a reboot.
+machine:
+  udev:
+    rules:
+      - ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="sd*", ATTRS{model}=="DELLBOSS VD*", ATTR{queue/max_sectors_kb}="1280"
