@@ -9,6 +9,14 @@ spec:
     kind: OCIRepository
     name: kube-prometheus-stack
   interval: 1h
+  # Helm never upgrades CRDs by itself, and without this Flux skips them too:
+  # the monitoring.coreos.com CRDs sat at operator 0.85 (applied by hand at
+  # bootstrap) while the operator went to 0.94. With this, Flux replaces them
+  # with the chart's own before each install or upgrade.
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
   values:
     crds:
       enabled: true
@@ -27,6 +35,10 @@ spec:
         alertmanagerConfiguration:
           name: alertmanager
         externalUrl: https://alertmanager.${SECRET_DOMAIN}
+        # Must outlast the longest repeatInterval (the notify="quiet" route's
+        # 7d, alertmanager.yaml). Alertmanager forgets what it has sent after
+        # this long, and at the default 120h it would repeat that push early.
+        retention: 240h
         storage:
           volumeClaimTemplate:
             spec:
@@ -56,7 +68,7 @@ spec:
         image:
           registry: docker.io
           repository: prompp/prompp
-          tag: 0.8.14
+          tag: 0.8.19
         securityContext:
           runAsNonRoot: true
           runAsUser: 64535
@@ -96,6 +108,7 @@ spec:
     defaultRules:
       disabled:
         NodeMemoryHighUtilization: true
+        etcdDatabaseHighFragmentationRatio: true
     additionalPrometheusRulesMap:
       dockerhub-rules:
         groups:
@@ -127,6 +140,18 @@ spec:
                   summary: Host {{ $labels.instance }} is under high memory pressure.
                 expr: 100 - (node_memory_MemAvailable_bytes{job="node-exporter", instance!~"${SECRET_FILESERV_IP}:.*"} / node_memory_MemTotal_bytes{job="node-exporter", instance!~"${SECRET_FILESERV_IP}:.*"} * 100) > 90
                 for: 15m
+                labels:
+                  severity: warning
+      etcd-rules:
+        groups:
+          - name: etcd-custom
+            rules:
+              - alert: EtcdDatabaseHighFragmentation
+                annotations:
+                  summary: etcd database on {{ $labels.instance }} has high fragmentation; defragment with talosctl etcd defrag (one member at a time, leader last).
+                  description: Fragmentation ratio below 50% with DB file size > 500 MiB sustained for 1h. Run talosctl etcd defrag sequentially, leaving the leader for last.
+                expr: ((max_over_time(etcd_mvcc_db_total_size_in_use_in_bytes[15m]) / etcd_mvcc_db_total_size_in_bytes) < 0.5) and (etcd_mvcc_db_total_size_in_bytes > 524288000)
+                for: 1h
                 labels:
                   severity: warning
       zfs-rules:

@@ -33,7 +33,7 @@ spec:
           01-init-db:
             image:
               repository: ghcr.io/home-operations/postgres-init
-              tag: 18.6@sha256:b6d3af974df781c673d37e49bdddfa14a6f5be28b18d2cb7713f0449bea4057b
+              tag: 18.7@sha256:6d4cfa4b8d343eb6fa0de8dd9ec416a2007f346bb631fc8e246e1f39eee6c4aa
             # Database init credentials are mounted here and nowhere else.
             envFrom:
               - secretRef:
@@ -55,8 +55,9 @@ spec:
           main:
             image: *apiImage
             env:
-              QM_CANONICAL_HOST: "quartermaster.${SECRET_DOMAIN}"
-              QM_REDIRECT_HOSTS: "qm.${SECRET_DOMAIN}"
+              QM_CANONICAL_HOST: "quartermaster.${SECRET_DOMAIN_QM}"
+              # qm. and the burntsheep names 301 at the gateway (httproute.yaml) first.
+              QM_REDIRECT_HOSTS: ""
               QM_SECURE_COOKIES: "true"
               QM_CORS_ORIGINS: ""
             envFrom: *envFrom
@@ -134,11 +135,11 @@ spec:
 
     route:
       app:
-        hostnames: ["quartermaster.${SECRET_DOMAIN}"]
+        hostnames: ["quartermaster.${SECRET_DOMAIN_QM}"]
         parentRefs:
           - name: external
             namespace: kube-system
-            sectionName: https
+            sectionName: https-qm
         rules:
           # /api -> FastAPI backend (more specific prefix wins per Gateway API)
           - matches:

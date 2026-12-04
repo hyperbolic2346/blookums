@@ -32,7 +32,7 @@ spec:
   haproxy:
     enabled: true
     size: 3
-    image: percona/haproxy:2.8.26
+    image: percona/haproxy:3.4.7
     resources:
       requests:
         cpu: 100m
@@ -63,15 +63,6 @@ spec:
     # creates neither the database nor any grant. The wordpress/oliverblog
     # entries above still carry that dead `db:` field — their databases were
     # made by hand, so they work in spite of it, not because of it.
-    - name: vaultmistress
-      dbs:
-        - vaultmistress
-      grants:
-        - ALL
-      withGrantOption: false
-      passwordSecretRef:
-        name: percona-xtradb-secret
-        key: VAULTMISTRESS_DB_PASSWORD
 
   backup:
     image: percona/percona-xtrabackup:8.4.0-5.1

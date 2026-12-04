@@ -1,0 +1,11 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: maison-flacon
+resources:
+  - ./externalsecret.yaml
+  - ./helmrelease.yaml
+  - ./ocirepository.yaml
+  - ./poddisruptionbudget.yaml
+  - ./storefront-copies-service.yaml
+  - ./umami-route.yaml

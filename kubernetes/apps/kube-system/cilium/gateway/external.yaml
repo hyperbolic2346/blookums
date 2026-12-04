@@ -37,14 +37,51 @@ spec:
         certificateRefs:
           - kind: Secret
             name: ${SECRET_DOMAIN/./-}-production-tls
-    - name: https-sutler
+    - name: https-nerdbucket
       protocol: HTTPS
       port: 443
-      hostname: "*.${SECRET_DOMAIN_SUTLER}"
+      hostname: "*.${SECRET_DOMAIN_NERDBUCKET}"
       allowedRoutes:
         namespaces:
           from: All
       tls:
         certificateRefs:
           - kind: Secret
-            name: ${SECRET_DOMAIN_SUTLER/./-}-production-tls
+            name: ${SECRET_DOMAIN_NERDBUCKET/./-}-production-tls
+    # A wildcard listener does not match the apex, so the bare domain (the
+    # store's canonical URL) needs its own listener alongside the wildcard.
+    - name: https-maison-flacon-bare
+      protocol: HTTPS
+      port: 443
+      hostname: "maison-flacon.com"
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: maison-flacon-com-production-tls
+    - name: https-maison-flacon
+      protocol: HTTPS
+      port: 443
+      hostname: "*.maison-flacon.com"
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: maison-flacon-com-production-tls
+    # Only subdomains (quartermaster., qm.) live here; the apex and www are the
+    # business website, hosted elsewhere and DNS-only in Cloudflare.
+    - name: https-qm
+      protocol: HTTPS
+      port: 443
+      hostname: "*.${SECRET_DOMAIN_QM}"
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: ${SECRET_DOMAIN_QM/./-}-production-tls

@@ -18,13 +18,14 @@ spec:
           main:
             image:
               repository: ghcr.io/hyperbolic2346/gatehouse
-              tag: 99455e582b7b3c70b4b998fc9d7f6e37d45720bb@sha256:78140c6521beb49ca6a451c80e7e7d4418519cdbb31b18e6950a19e5ea4cb6d9
+              tag: 40dddd0d67b9b800880aa2a9ae8849dd3c0551ea@sha256:ff58f64613ff77aa2567b36ee2e78cf599fde75ed8a989e879d2743e84f16c05
             env:
               PORT: "8080"
               FRONTEND_DIR: /app/frontend-dist
               FRIGATE_URL: http://frigate.home.svc.cluster.local:5000
               MQTT_BROKER: tcp://mosquitto.home.svc.cluster.local:8883
               DB_PATH: /data/gatehouse.db
+              TZ: America/New_York
             envFrom:
               - secretRef:
                   name: gatehouse-secret
@@ -67,7 +68,7 @@ spec:
 
     route:
       main:
-        hostnames: ["gatehouse.${SECRET_DOMAIN}"]
+        hostnames: ["gate.${SECRET_DOMAIN}", "gatehouse.${SECRET_DOMAIN}"]
         parentRefs:
           - name: external
             namespace: kube-system

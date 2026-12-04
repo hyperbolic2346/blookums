@@ -19,28 +19,57 @@ ingress:
     service: *svc-internal
     originRequest:
       noTLSVerify: true
-  - hostname: "sutler.${SECRET_DOMAIN_SUTLER}"
+  - hostname: "sutler.${SECRET_DOMAIN_NERDBUCKET}"
     service: *svc-external
     originRequest:
-      # SNI must match the https-sutler listener's cert, not the default
+      # SNI must match the https-nerdbucket listener's cert, not the default
       # originServerName (external.${SECRET_DOMAIN}) set at the top.
-      originServerName: "sutler.${SECRET_DOMAIN_SUTLER}"
-  - hostname: "sutler-staging.${SECRET_DOMAIN_SUTLER}"
+      originServerName: "sutler.${SECRET_DOMAIN_NERDBUCKET}"
+  - hostname: "stockpile.${SECRET_DOMAIN_NERDBUCKET}"
     service: *svc-external
     originRequest:
-      # Same wildcard listener/cert as prod (https-sutler matches
-      # *.${SECRET_DOMAIN_SUTLER}), so only the SNI name differs.
-      originServerName: "sutler-staging.${SECRET_DOMAIN_SUTLER}"
-  - hostname: "tally.${SECRET_DOMAIN_SUTLER}"
+      # Match the https-nerdbucket listener's wildcard cert (*.${SECRET_DOMAIN_NERDBUCKET})
+      originServerName: "stockpile.${SECRET_DOMAIN_NERDBUCKET}"
+  - hostname: "sutler-staging.${SECRET_DOMAIN_NERDBUCKET}"
     service: *svc-external
     originRequest:
-      originServerName: "tally.${SECRET_DOMAIN_SUTLER}"
-  - hostname: "tally-api.${SECRET_DOMAIN_SUTLER}"
+      # Same wildcard listener/cert as prod (https-nerdbucket matches
+      # *.${SECRET_DOMAIN_NERDBUCKET}), so only the SNI name differs.
+      originServerName: "sutler-staging.${SECRET_DOMAIN_NERDBUCKET}"
+  - hostname: "tally.${SECRET_DOMAIN_NERDBUCKET}"
     service: *svc-external
     originRequest:
-      originServerName: "tally-api.${SECRET_DOMAIN_SUTLER}"
-  - hostname: "tally-teach.${SECRET_DOMAIN_SUTLER}"
+      originServerName: "tally.${SECRET_DOMAIN_NERDBUCKET}"
+  - hostname: "tally-api.${SECRET_DOMAIN_NERDBUCKET}"
     service: *svc-external
     originRequest:
-      originServerName: "tally-teach.${SECRET_DOMAIN_SUTLER}"
+      originServerName: "tally-api.${SECRET_DOMAIN_NERDBUCKET}"
+  - hostname: "tally-teach.${SECRET_DOMAIN_NERDBUCKET}"
+    service: *svc-external
+    originRequest:
+      originServerName: "tally-teach.${SECRET_DOMAIN_NERDBUCKET}"
+  # Telemetry ingest for Screwed and Teeter (apps/telemetry). Only POST /v2/batch is routed
+  # behind it; see that HTTPRoute for what each hop logs.
+  - hostname: "telemetry.${SECRET_DOMAIN_NERDBUCKET}"
+    service: *svc-external
+    originRequest:
+      originServerName: "telemetry.${SECRET_DOMAIN_NERDBUCKET}"
+  - hostname: "maison-flacon.com"
+    service: *svc-external
+    originRequest:
+      originServerName: "maison-flacon.com"
+  - hostname: "www.maison-flacon.com"
+    service: *svc-external
+    originRequest:
+      originServerName: "www.maison-flacon.com"
+  - hostname: "quartermaster.${SECRET_DOMAIN_QM}"
+    service: *svc-external
+    originRequest:
+      # SNI must match the https-qm listener's wildcard cert.
+      originServerName: "quartermaster.${SECRET_DOMAIN_QM}"
+  # Short name; the gateway 301s it to quartermaster.${SECRET_DOMAIN_QM}.
+  - hostname: "qm.${SECRET_DOMAIN_QM}"
+    service: *svc-external
+    originRequest:
+      originServerName: "qm.${SECRET_DOMAIN_QM}"
   - service: http_status:404

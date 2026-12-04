@@ -440,23 +440,6 @@
     entity_id: b4c7121ac025ef2f7e92af3e94b199fa
     domain: switch
   mode: single
-- id: '1741153754587'
-  alias: Bath Fan Off With Switch
-  description: Turns on the bath exhaust fan when shower cans are turned on
-  trigger:
-  - platform: device
-    type: turned_off
-    device_id: 10baba9758cdcb8d397225b952378f60
-    entity_id: 2890b5284d867ea17978a591528c78e3
-    domain: light
-  condition: []
-  action:
-  - service: switch.turn_off
-    target:
-      entity_id:
-      - switch.master_bath_fan
-    data: {}
-  mode: single
 - id: '1747680000001'
   alias: Clear Master Fan Override When Fan Off
   description: Keeps input_boolean.master_fan_override in sync when the fan is turned
@@ -660,14 +643,14 @@
   - choose:
     - conditions:
       - condition: template
-        value_template: "{{ now().hour >= 21 }}"
+        value_template: "{{ now().hour >= 2 and now().hour < 6 }}"
       sequence:
       - action: scene.turn_on
         target:
           entity_id: scene.master_bath_late_night
     - conditions:
       - condition: template
-        value_template: "{{ now().hour >= 19 }}"
+        value_template: "{{ now().hour >= 19 or now().hour < 2 }}"
       sequence:
       - action: scene.turn_on
         target:
@@ -734,7 +717,17 @@
       entity_id: media_player.master_bathroom
     data:
       repeat: one
+  # Stop our own sound rather than relying only on "Stop Sound on Empty": that
+  # automation sat disabled from April until 2026-10-04, and the sound played
+  # all night. 1h timeout as a backstop if occupancy never reads Empty.
+  - wait_template: "{{ is_state('input_select.master_bathroom_occupancy', 'Empty') }}"
+    timeout: 01:00:00
+    continue_on_timeout: true
+  - action: media_player.media_stop
+    target:
+      entity_id: media_player.master_bathroom
   mode: single
+  max_exceeded: silent
 - id: '1774414307172'
   alias: Bathroom - Stop Sound on Empty
   description: When occupancy becomes Empty (set by AppDaemon), stop privacy sound
@@ -801,4 +794,41 @@
     data:
       title: Bedtime Security Check
       message: "{{ issues | join(', ') }}"
+  mode: single
+- id: hummer_refresh_ev_charging_metrics
+  alias: Hummer - Refresh EV charging metrics
+  description: >
+    Asks OnStar for live charging metrics (ETA, target %, pack kWh) hourly
+    while charging, and once whenever the plug/charge state flips, so the
+    Energy dashboard's ETA and estimated kW/amps stay current. OnStar
+    rate-limits (429s) below ~30 min and onstar2mqtt already polls
+    diagnostics every 30 min, so keep this at >= 60 min.
+  triggers:
+  - trigger: time_pattern
+    minutes: 15
+    id: hourly
+  - trigger: state
+    entity_id:
+    - binary_sensor.2024_gmc_hummer_ev_suv_2024_gmc_hummer_ev_suv_ev_plug_state
+    - binary_sensor.2024_gmc_hummer_ev_suv_2024_gmc_hummer_ev_suv_ev_charge_state
+    from:
+    - 'on'
+    - 'off'
+    to:
+    - 'on'
+    - 'off'
+    for: '00:02:00'
+    id: changed
+  conditions:
+  - or:
+    - condition: trigger
+      id: changed
+    - condition: state
+      entity_id: binary_sensor.2024_gmc_hummer_ev_suv_2024_gmc_hummer_ev_suv_ev_charge_state
+      state: 'on'
+  actions:
+  - action: mqtt.publish
+    data:
+      topic: homeassistant/1GKB0SDCXRU111674/command
+      payload: '{"command": "refreshEVChargingMetrics"}'
   mode: single

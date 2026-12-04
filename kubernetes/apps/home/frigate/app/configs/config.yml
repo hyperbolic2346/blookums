@@ -4,11 +4,21 @@ auth:
   enabled: false  # Disable authentication for now to fix the 500 errors
 
 go2rtc:
+  # Live views (Frigate UI and Gatehouse) need a go2rtc stream named after
+  # each camera; a camera missing here has no live feed. These use the same
+  # low-res substream as the camera's detect input. The UniFi rtsps cameras
+  # use go2rtc's rtspx:// (RTSPS without cert verification, no ?enableSrtp).
   streams:
     gate:
       - rtsp://10.0.1.1:7447/t9w1bowAkyyxiKim
     gate-rear:
       - rtsp://10.0.1.1:7447/RxYUnH7TWc9B5bj8
+    back-drive:
+      - rtsp://10.0.1.1:7447/Oj6JuFE5mX5zBOHL
+    front-door:
+      - rtspx://10.0.1.1:7441/fGbT9roF3ehu1pD3
+    south-drive:
+      - rtspx://10.0.1.1:7441/PXdNXyUMYlTN10xu
 
 detect:
   enabled: true
@@ -29,7 +39,9 @@ detectors:
     device: usb
 
 model:
-  path: plus://1d3b4649fb522c5d9cde3c6650f7b06d
+  # Frigate+ custom: base 2026.2, 192 verified images (2026-10-04 wildlife
+  # review). Previous: plus://1d3b4649fb522c5d9cde3c6650f7b06d (2026-03-02).
+  path: plus://cee61a70380e824644addff622636d61
 
 objects:
   track:

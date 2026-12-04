@@ -43,7 +43,7 @@ spec:
           01-init-db:
             image:
               repository: ghcr.io/home-operations/postgres-init
-              tag: 18.6@sha256:b6d3af974df781c673d37e49bdddfa14a6f5be28b18d2cb7713f0449bea4057b
+              tag: 18.7@sha256:6d4cfa4b8d343eb6fa0de8dd9ec416a2007f346bb631fc8e246e1f39eee6c4aa
             # Database init credentials are mounted here and nowhere else.
             envFrom:
               - secretRef:
@@ -54,8 +54,8 @@ spec:
           # and the boot-time re-run is an idempotent no-op.
           02-migrate:
             image: &apiImage
-              repository: ghcr.io/hyperbolic2346/sutler-api
-              tag: 0.42.0 # {"$imagepolicy": "flux-system:sutler-api:tag"}
+              repository: ghcr.io/nerdbucketinc/sutler-api
+              tag: 0.47.0 # {"$imagepolicy": "flux-system:sutler-api:tag"}
             command: ["npx", "prisma", "migrate", "deploy"]
             envFrom: &envFrom
               - secretRef:
@@ -73,14 +73,17 @@ spec:
             env:
               API_PORT: "8000"
               REDIS_URL: "redis://sutler-redis.batcave.svc.cluster.local:6379"
-              AUTH_CALLBACK_URL: "https://sutler.${SECRET_DOMAIN_SUTLER}/api/auth/google/callback"
+              AUTH_CALLBACK_URL: "https://sutler.${SECRET_DOMAIN_NERDBUCKET}/api/auth/google/callback"
+              # AUTH_JWT_SECRET (1Password field AUTH_SESSION_SECRET) shorter than
+              # 32 characters is a startup error instead of a warning.
+              AUTH_REQUIRE_STRONG_SECRET: "true"
               # eBay marketplace account deletion/closure notifications. This
               # URL is HASHED into the challenge answer, so it has to match
               # what is registered on developer.ebay.com character for
               # character — pinned here rather than derived. Its verification
               # token is a secret (EBAY_ACCOUNT_DELETION_TOKEN, via envFrom);
               # unset token = the routes 404 and eBay's validation fails.
-              EBAY_ACCOUNT_DELETION_ENDPOINT: "https://sutler.${SECRET_DOMAIN_SUTLER}/api/marketplaces/ebay/account-deletion"
+              EBAY_ACCOUNT_DELETION_ENDPOINT: "https://sutler.${SECRET_DOMAIN_NERDBUCKET}/api/marketplaces/ebay/account-deletion"
               # Temporary application flag; removed in a later change.
               SECRETS_MIGRATION_ALLOW_PLAINTEXT: "true"
             envFrom: *envFrom
@@ -115,6 +118,10 @@ spec:
               limits:
                 memory: 512Mi
       worker:
+        # Retired: Stockpile took over drop-ship (stockpile#591). The worker did
+        # all listing, repricing, ordering and polling; with it at 0 sutler only
+        # serves its web/api for looking up old orders.
+        replicas: 0
         annotations:
           reloader.stakater.com/auto: "true"
         initContainers:
@@ -183,7 +190,7 @@ spec:
                 cpu: 10m
                 memory: 128Mi
               limits:
-                memory: 384Mi
+                memory: 768Mi
       web:
         strategy: RollingUpdate
         rollingUpdate:
@@ -192,10 +199,10 @@ spec:
         containers:
           main:
             image:
-              repository: ghcr.io/hyperbolic2346/sutler-web
-              tag: 0.42.0 # {"$imagepolicy": "flux-system:sutler-web:tag"}
+              repository: ghcr.io/nerdbucketinc/sutler-web
+              tag: 0.47.0 # {"$imagepolicy": "flux-system:sutler-web:tag"}
             env:
-              PUBLIC_API_URL: "https://sutler.${SECRET_DOMAIN_SUTLER}"
+              PUBLIC_API_URL: "https://sutler.${SECRET_DOMAIN_NERDBUCKET}"
               # Self-hosted Umami analytics (observability namespace). The
               # website id is NOT a secret (it ships in page source); create
               # the website in the Umami dashboard and paste its id here.
@@ -268,13 +275,18 @@ spec:
             port: 6379
     route:
       app:
-        hostnames: ["sutler.${SECRET_DOMAIN_SUTLER}"]
+        hostnames: ["sutler.${SECRET_DOMAIN_NERDBUCKET}"]
         parentRefs:
           - name: external
             namespace: kube-system
             # Sutler's apex has its own TLS listener on the external gateway
             # (the plain `https` listener only matches *.${SECRET_DOMAIN}).
             sectionName: https-sutler
+          # The listener's name since the rename; the https-sutler entry above is
+          # left over from it and goes in the next step.
+          - name: external
+            namespace: kube-system
+            sectionName: https-nerdbucket
         rules:
           # Keep metrics on the internal network: the ServiceMonitor scrapes the
           # api Service directly, so the gateway answers /api/metrics itself

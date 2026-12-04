@@ -38,7 +38,7 @@ spec:
       # floating tag renovate only bumps the digest, i.e. only when stable moves.
       # Game majors are one-way for saves and players must update clients, so
       # keep these PRs manual (digest bumps are not auto-merged in .renovaterc).
-      tag: stable@sha256:b4951bbde08f83dbe578b9276eeb350d19ce7263b8427f0acb77dbfe70f0e321
+      tag: stable@sha256:edf9f40a4b5fbd549a577448ad4fc9f44a0b0c01087bfd090a327ab9e8b08384
 
     service:
       type: LoadBalancer

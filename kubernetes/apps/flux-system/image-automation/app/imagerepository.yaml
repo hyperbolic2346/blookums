@@ -5,7 +5,7 @@ metadata:
   name: stockpile-api
   namespace: flux-system
 spec:
-  image: ghcr.io/hyperbolic2346/stockpile-api
+  image: ghcr.io/nerdbucketinc/stockpile-api
   interval: 10m
   secretRef:
     name: ghcr-pull
@@ -16,7 +16,33 @@ metadata:
   name: stockpile-web
   namespace: flux-system
 spec:
-  image: ghcr.io/hyperbolic2346/stockpile-web
+  image: ghcr.io/nerdbucketinc/stockpile-web
+  interval: 10m
+  secretRef:
+    name: ghcr-pull
+---
+# Staging and tests only (stockpile#332, docs/fake-gunbroker.md). Production
+# never runs it.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: stockpile-fake-gunbroker
+  namespace: flux-system
+spec:
+  image: ghcr.io/nerdbucketinc/stockpile-fake-gunbroker
+  interval: 10m
+  secretRef:
+    name: ghcr-pull
+---
+# The sales page (stockpile apps/site): static files behind nginx, its own
+# image so it never rides on the app's deploys.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: stockpile-site
+  namespace: flux-system
+spec:
+  image: ghcr.io/nerdbucketinc/stockpile-site
   interval: 10m
   secretRef:
     name: ghcr-pull
@@ -27,7 +53,7 @@ metadata:
   name: sutler-api
   namespace: flux-system
 spec:
-  image: ghcr.io/hyperbolic2346/sutler-api
+  image: ghcr.io/nerdbucketinc/sutler-api
   interval: 10m
   secretRef:
     name: ghcr-pull
@@ -38,7 +64,40 @@ metadata:
   name: sutler-web
   namespace: flux-system
 spec:
-  image: ghcr.io/hyperbolic2346/sutler-web
+  image: ghcr.io/nerdbucketinc/sutler-web
+  interval: 10m
+  secretRef:
+    name: ghcr-pull
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: maison-flacon-backend
+  namespace: flux-system
+spec:
+  image: ghcr.io/nerdbucketinc/maison-flacon-backend
+  interval: 10m
+  secretRef:
+    name: ghcr-pull
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: maison-flacon-storefront
+  namespace: flux-system
+spec:
+  image: ghcr.io/nerdbucketinc/maison-flacon-storefront
+  interval: 10m
+  secretRef:
+    name: ghcr-pull
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: nerdbucket-telemetry
+  namespace: flux-system
+spec:
+  image: ghcr.io/nerdbucketinc/nerdbucket-telemetry
   interval: 10m
   secretRef:
     name: ghcr-pull

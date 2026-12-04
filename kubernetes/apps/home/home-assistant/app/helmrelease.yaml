@@ -37,7 +37,7 @@ spec:
           init-db:
             image:
               repository: ghcr.io/home-operations/postgres-init
-              tag: 18.6@sha256:b6d3af974df781c673d37e49bdddfa14a6f5be28b18d2cb7713f0449bea4057b
+              tag: 18.7@sha256:6d4cfa4b8d343eb6fa0de8dd9ec416a2007f346bb631fc8e246e1f39eee6c4aa
             envFrom:
               - secretRef:
                   name: home-assistant-db-init
@@ -58,7 +58,7 @@ spec:
               # Pinned so the release could be resumed safely. Renovate will keep
               # proposing the bump — that PR is the reminder to do the upgrade
               # deliberately, not something to merge on autopilot.
-              tag: 2026.9.3@sha256:638c4c8d62caad377e70bfa7beef75f70c9343a49aed64aad824f2cd06843c1c
+              tag: 2026.11.3@sha256:96c244d8aa3586026bb8d4fdc0dcf9b34f348874a1ea5060942356cf181177bc
             env:
               TZ: ${TIMEZONE}
               HASS_UNIT_SYSTEM: imperial
@@ -135,6 +135,9 @@ spec:
           - path: /config/groups.yaml
             subPath: groups.yaml
             readOnly: true
+          - path: /config/rest.yaml
+            subPath: rest.yaml
+            readOnly: true
       config-sensors:
         type: configMap
         name: home-assistant-sensors
@@ -153,6 +156,15 @@ spec:
             readOnly: true
           - path: /config/sensors/dewpoint.yaml
             subPath: dewpoint.yaml
+            readOnly: true
+          - path: /config/sensors/hummer.yaml
+            subPath: hummer.yaml
+            readOnly: true
+          - path: /config/sensors/wildlife.yaml
+            subPath: wildlife.yaml
+            readOnly: true
+          - path: /config/sensors/garage.yaml
+            subPath: garage.yaml
             readOnly: true
       config-mqtt:
         type: configMap
@@ -182,6 +194,15 @@ spec:
             readOnly: true
           - path: /config/dashboards/map.yaml
             subPath: map.yaml
+            readOnly: true
+          - path: /config/dashboards/dashboard_energy.yaml
+            subPath: dashboard_energy.yaml
+            readOnly: true
+          - path: /config/dashboards/dashboard_wildlife.yaml
+            subPath: dashboard_wildlife.yaml
+            readOnly: true
+          - path: /config/dashboards/dashboard_music.yaml
+            subPath: dashboard_music.yaml
             readOnly: true
       secrets-yaml:
         type: secret

@@ -40,18 +40,26 @@ spec:
           main:
             image:
               repository: ghcr.io/recyclarr/recyclarr
-              tag: 8.7.2@sha256:6e69e009e1cd7493ff6093e8e187b5d3788c75b4a2c0c5127b6a1beda1c19728
+              tag: 9.0.0@sha256:4973d11b18b5ef09fb226f4161eecb16434ff7e6b43c56d50fceb52fb22c66c7
+            # Recyclarr 9 is a server; its image entrypoint refuses CLI
+            # arguments. Call the CLI directly instead: with no server URL
+            # set it starts a throwaway server, syncs once and exits with
+            # the sync's status, which is what this CronJob needs.
+            command:
+              - recyclarr
             args:
               - sync
+            env:
+              RECYCLARR_SERVER_URL: ""
             envFrom:
               - secretRef:
                   name: recyclarr-secret
             resources:
               requests:
                 cpu: 10m
-                memory: 64Mi
-              limits:
                 memory: 128Mi
+              limits:
+                memory: 512Mi
 
     persistence:
       config-dir:

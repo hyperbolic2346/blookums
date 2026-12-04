@@ -29,7 +29,7 @@ spec:
         - name: tally-ghcr-pull
       containers:
         - name: nginx
-          image: ghcr.io/hyperbolic2346/tally-web:0.1.1
+          image: ghcr.io/hyperbolic2346/tally-web:0.4.0
           ports:
             - name: http
               containerPort: 8080
@@ -78,7 +78,12 @@ spec:
     - name: external
       namespace: kube-system
       sectionName: https-sutler
-  hostnames: ["tally.${SECRET_DOMAIN_SUTLER}"]
+    # The listener's name since the rename; the https-sutler entry above is
+    # left over from it and goes in the next step.
+    - name: external
+      namespace: kube-system
+      sectionName: https-nerdbucket
+  hostnames: ["tally.${SECRET_DOMAIN_NERDBUCKET}"]
   rules:
     - backendRefs:
         - name: tally-web

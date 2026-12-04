@@ -47,31 +47,67 @@ spec:
       providerSpecific:
         - name: external-dns.kubernetes.io/cloudflare-proxied
           value: "true"
-    - dnsName: "sutler.${SECRET_DOMAIN_SUTLER}"
+    - dnsName: "sutler.${SECRET_DOMAIN_NERDBUCKET}"
       recordType: CNAME
       targets: ["9eb7347a-a83a-43d4-bf3c-142eff3f177e.cfargotunnel.com"]
       providerSpecific:
         - name: external-dns.kubernetes.io/cloudflare-proxied
           value: "true"
-    - dnsName: "sutler-staging.${SECRET_DOMAIN_SUTLER}"
+    - dnsName: "stockpile.${SECRET_DOMAIN_NERDBUCKET}"
       recordType: CNAME
       targets: ["9eb7347a-a83a-43d4-bf3c-142eff3f177e.cfargotunnel.com"]
       providerSpecific:
         - name: external-dns.kubernetes.io/cloudflare-proxied
           value: "true"
-    - dnsName: "tally.${SECRET_DOMAIN_SUTLER}"
+    - dnsName: "sutler-staging.${SECRET_DOMAIN_NERDBUCKET}"
       recordType: CNAME
       targets: ["9eb7347a-a83a-43d4-bf3c-142eff3f177e.cfargotunnel.com"]
       providerSpecific:
         - name: external-dns.kubernetes.io/cloudflare-proxied
           value: "true"
-    - dnsName: "tally-api.${SECRET_DOMAIN_SUTLER}"
+    - dnsName: "tally.${SECRET_DOMAIN_NERDBUCKET}"
       recordType: CNAME
       targets: ["9eb7347a-a83a-43d4-bf3c-142eff3f177e.cfargotunnel.com"]
       providerSpecific:
         - name: external-dns.kubernetes.io/cloudflare-proxied
           value: "true"
-    - dnsName: "tally-teach.${SECRET_DOMAIN_SUTLER}"
+    - dnsName: "tally-api.${SECRET_DOMAIN_NERDBUCKET}"
+      recordType: CNAME
+      targets: ["9eb7347a-a83a-43d4-bf3c-142eff3f177e.cfargotunnel.com"]
+      providerSpecific:
+        - name: external-dns.kubernetes.io/cloudflare-proxied
+          value: "true"
+    - dnsName: "tally-teach.${SECRET_DOMAIN_NERDBUCKET}"
+      recordType: CNAME
+      targets: ["9eb7347a-a83a-43d4-bf3c-142eff3f177e.cfargotunnel.com"]
+      providerSpecific:
+        - name: external-dns.kubernetes.io/cloudflare-proxied
+          value: "true"
+    - dnsName: "telemetry.${SECRET_DOMAIN_NERDBUCKET}"
+      recordType: CNAME
+      targets: ["9eb7347a-a83a-43d4-bf3c-142eff3f177e.cfargotunnel.com"]
+      providerSpecific:
+        - name: external-dns.kubernetes.io/cloudflare-proxied
+          value: "true"
+    - dnsName: "maison-flacon.com"
+      recordType: CNAME
+      targets: ["9eb7347a-a83a-43d4-bf3c-142eff3f177e.cfargotunnel.com"]
+      providerSpecific:
+        - name: external-dns.kubernetes.io/cloudflare-proxied
+          value: "true"
+    - dnsName: "www.maison-flacon.com"
+      recordType: CNAME
+      targets: ["9eb7347a-a83a-43d4-bf3c-142eff3f177e.cfargotunnel.com"]
+      providerSpecific:
+        - name: external-dns.kubernetes.io/cloudflare-proxied
+          value: "true"
+    - dnsName: "quartermaster.${SECRET_DOMAIN_QM}"
+      recordType: CNAME
+      targets: ["9eb7347a-a83a-43d4-bf3c-142eff3f177e.cfargotunnel.com"]
+      providerSpecific:
+        - name: external-dns.kubernetes.io/cloudflare-proxied
+          value: "true"
+    - dnsName: "qm.${SECRET_DOMAIN_QM}"
       recordType: CNAME
       targets: ["9eb7347a-a83a-43d4-bf3c-142eff3f177e.cfargotunnel.com"]
       providerSpecific:

@@ -29,12 +29,24 @@ spec:
       api:
         annotations:
           reloader.stakater.com/auto: "true"
+        # app-template defaults to Recreate. Surge the new pod first; the old
+        # one keeps serving until the new one passes readiness
+        # (/api/health/ready: database answering, schema current). Relies on
+        # migrations being compatible with the previous release (stockpile
+        # CLAUDE.md, "Migrations and deploys").
+        strategy: RollingUpdate
+        rollingUpdate:
+          surge: 1
+          unavailable: 0
+        pod:
+          # The api drains for 5s on SIGTERM and exits within 20s.
+          terminationGracePeriodSeconds: 30
         initContainers:
           # 1) create the stockpile database + role on the shared CNPG cluster
           01-init-db:
             image:
               repository: ghcr.io/home-operations/postgres-init
-              tag: 18.6@sha256:b6d3af974df781c673d37e49bdddfa14a6f5be28b18d2cb7713f0449bea4057b
+              tag: 18.7@sha256:6d4cfa4b8d343eb6fa0de8dd9ec416a2007f346bb631fc8e246e1f39eee6c4aa
             # Database init credentials are mounted here and nowhere else.
             envFrom:
               - secretRef:
@@ -42,8 +54,8 @@ spec:
           # 2) apply Prisma migrations
           02-migrate:
             image: &apiImage
-              repository: ghcr.io/hyperbolic2346/stockpile-api
-              tag: main-04fcb67-b147 # {"$imagepolicy": "flux-system:stockpile-api:tag"}
+              repository: ghcr.io/nerdbucketinc/stockpile-api
+              tag: 1.0.30 # {"$imagepolicy": "flux-system:stockpile-api:tag"}
             command: ["npx", "prisma", "migrate", "deploy"]
             envFrom: &envFrom
               - secretRef:
@@ -60,13 +72,23 @@ spec:
             image: *apiImage
             command: ["node", "dist/main.js"]
             env:
+              # The staff api. From stockpile#752 a production api refuses to
+              # boot without API_MODE ("staff" or "public"); older images ignore it.
+              API_MODE: "staff"
               API_PORT: "8000"
               REDIS_URL: "redis://stockpile-redis.batcave.svc.cluster.local:6379"
-              AUTH_CALLBACK_URL: "https://stockpile.${SECRET_DOMAIN}/api/auth/google/callback"
+              AUTH_CALLBACK_URL: "https://stockpile.${SECRET_DOMAIN_NERDBUCKET}/api/auth/google/callback"
               AUTH_SECURE_COOKIES: "true"
+              # The session secret was rotated to 44 chars (2026-10-08); a short one is now a boot error.
+              AUTH_REQUIRE_STRONG_SECRET: "true"
               AUTH_POST_LOGIN_REDIRECT: "/"
-              DEFAULT_TENANT: "demo"
+              DEFAULT_TENANT: "bat-cave-ballistics"
               SUPER_ADMIN_EMAILS: "mike@batcaveballistics.com"
+              # Settings › Printing shows the print helper card (pairing codes)
+              # only when this is set. The releases page, not /releases/latest:
+              # the test builds are pre-releases, which "latest" skips.
+              PRINT_HELPER_DOWNLOAD_URL: "https://github.com/NerdbucketInc/stockpile-print-helper/releases"
+              PRINT_HELPER_ABOUT_URL: "https://github.com/NerdbucketInc/stockpile-print-helper#readme"
             envFrom: *envFrom
             probes:
               liveness: &apiProbe
@@ -80,7 +102,17 @@ spec:
                   periodSeconds: 15
                   timeoutSeconds: 2
                   failureThreshold: 3
-              readiness: *apiProbe
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/health/ready
+                    port: 8000
+                  initialDelaySeconds: 5
+                  periodSeconds: 5
+                  timeoutSeconds: 2
+                  failureThreshold: 2
               startup:
                 enabled: false
             resources:
@@ -92,18 +124,56 @@ spec:
       worker:
         annotations:
           reloader.stakater.com/auto: "true"
+        # The store worker: register, receiving, NFA, bound book, printing,
+        # labels, tracking, order import (stockpile docs/plugins.md, "Worker
+        # job families"). Catalog loads run in worker-catalog, so an OOM there
+        # can't take printing or the bound book down. Keep the controller
+        # name: the network policies select controller=worker.
+        strategy: Recreate
+        pod:
+          # Running jobs get up to 25s to finish on SIGTERM.
+          terminationGracePeriodSeconds: 30
         containers:
           main:
             image: *apiImage
             command: ["node", "dist/worker/main.js"]
             env:
               REDIS_URL: "redis://stockpile-redis.batcave.svc.cluster.local:6379"
+              WORKER_FAMILIES: store
             envFrom: *envFrom
-            probes:
+            # The health port also serves /metrics (stockpile docs/metrics.md),
+            # scraped by the PodMonitor in this directory through this name.
+            ports: &workerPorts
+              - name: metrics
+                containerPort: 8091
+                protocol: TCP
+            probes: &workerProbes
+              # /healthz: 200 while the worker's Redis + database self-check
+              # heartbeat is fresh (and while it waits for the schema at boot).
               liveness:
-                enabled: false
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: 8091
+                  initialDelaySeconds: 30
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 4
+              # /readyz: 503 until the database schema matches this image's
+              # migrations and the worker has started.
               readiness:
-                enabled: false
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /readyz
+                    port: 8091
+                  initialDelaySeconds: 5
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 3
               startup:
                 enabled: false
             resources:
@@ -111,15 +181,48 @@ spec:
                 cpu: 10m
                 memory: 128Mi
               limits:
-                memory: 384Mi
+                memory: 768Mi
+      worker-catalog:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        # Exactly one, one pod at a time: the catalog worker's boot deletes
+        # interrupted sync runs. Sutler's heavy jobs (selection recompute,
+        # market sweeps, auto-list) land in the marketplace family here.
+        strategy: Recreate
+        pod:
+          terminationGracePeriodSeconds: 30
+        containers:
+          main:
+            image: *apiImage
+            command: ["node", "dist/worker/main.js"]
+            env:
+              REDIS_URL: "redis://stockpile-redis.batcave.svc.cluster.local:6379"
+              WORKER_FAMILIES: catalog,marketplace
+            envFrom: *envFrom
+            ports: *workerPorts
+            probes: *workerProbes
+            resources:
+              requests:
+                cpu: 10m
+                memory: 256Mi
+              limits:
+                # The RSR/Lipsey's catalog loads are what needed 768Mi (a
+                # 608Mi peak over the week before 2026-11-17). Stockpile #885
+                # keeps distributor descriptions with the RSR load, so 1Gi.
+                memory: 1Gi
       web:
+        # Stateless: surge the new pod first, like the api.
+        strategy: RollingUpdate
+        rollingUpdate:
+          surge: 1
+          unavailable: 0
         containers:
           main:
             image:
-              repository: ghcr.io/hyperbolic2346/stockpile-web
-              tag: main-04fcb67-b147 # {"$imagepolicy": "flux-system:stockpile-web:tag"}
+              repository: ghcr.io/nerdbucketinc/stockpile-web
+              tag: 1.0.30 # {"$imagepolicy": "flux-system:stockpile-web:tag"}
             env:
-              PUBLIC_API_URL: "https://stockpile.${SECRET_DOMAIN}"
+              PUBLIC_API_URL: "https://stockpile.${SECRET_DOMAIN_NERDBUCKET}"
               PORT: "3000"
               # Umami analytics (observability namespace) — the web app's
               # tracking snippet is inert without both of these.
@@ -191,11 +294,16 @@ spec:
             port: 6379
     route:
       app:
-        hostnames: ["stockpile.${SECRET_DOMAIN}"]
+        hostnames: ["stockpile.${SECRET_DOMAIN_NERDBUCKET}"]
         parentRefs:
           - name: external
             namespace: kube-system
-            sectionName: https
+            sectionName: https-sutler
+          # The listener's name since the rename; the https-sutler entry above is
+          # left over from it and goes in the next step.
+          - name: external
+            namespace: kube-system
+            sectionName: https-nerdbucket
         rules:
           # /api -> NestJS backend (more specific prefix wins per Gateway API)
           - matches:
