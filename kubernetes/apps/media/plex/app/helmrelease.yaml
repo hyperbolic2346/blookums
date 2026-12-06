@@ -40,8 +40,17 @@ spec:
               tag: 1.43.5.11079@sha256:06ef0fc23e9af9bbaf284c3f27972f94e703d13d6f745edeb6818fcbebf6c673
             env:
               TZ: ${TIMEZONE}
+              # Additive only. The home-operations entrypoint writes this to
+              # customConnections. PMS 1.43 still publishes the pod NIC as the
+              # local host on GET /servers; the binary has no preference that
+              # suppresses that auto-discovered address.
               ADVERTISE_IP: http://${PLEX_LB_IP}:32400,https://plex.${SECRET_DOMAIN}:443
               ALLOWED_NETWORKS: '10.0.0.0/8'
+              # Overwrites the persisted LanNetworksBandwidth typo 10.0.1.0/8
+              # on each start. 10.0.0.0/8 matches ALLOWED_NETWORKS (IoT and the
+              # other home VLANs). The Cilium LB subnet is included so
+              # http://${PLEX_LB_IP}:32400 is classified as a LAN connection.
+              PLEX_PREFERENCE_LAN_NETWORKS: "LanNetworksBandwidth=10.0.0.0/8,${CILIUM_LB_CIDR}"
               HOSTNAME: 'plex'
             resources:
               requests:
