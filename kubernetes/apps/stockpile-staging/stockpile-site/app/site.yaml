@@ -31,7 +31,7 @@ spec:
           # The tag below is a placeholder until the first stockpile-site image
           # is built: image automation writes the real one. Until then the pod
           # can't pull, and only this app's Kustomization shows it.
-          image: ghcr.io/nerdbucketinc/stockpile-site:main-dfcdf40-b1381 # {"$imagepolicy": "flux-system:stockpile-site-staging"}
+          image: ghcr.io/nerdbucketinc/stockpile-site:main-d3382b6-b1382 # {"$imagepolicy": "flux-system:stockpile-site-staging"}
           ports:
             - name: http
               containerPort: 8080
