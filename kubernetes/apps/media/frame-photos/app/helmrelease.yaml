@@ -1,0 +1,99 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: frame-photos
+  namespace: media
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: frame-photos
+  maxHistory: 2
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  uninstall:
+    keepHistory: false
+  values:
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 568
+        runAsGroup: 568
+        fsGroup: 568
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+
+    controllers:
+      main:
+        type: cronjob
+        cronjob:
+          # Hourly through the night on purpose: the job exits at once when a TV
+          # is already done for the day, and resumes a run that was interrupted.
+          schedule: "15 2-6 * * *"
+          timeZone: America/New_York
+          concurrencyPolicy: Forbid
+          backoffLimit: 0
+          activeDeadlineSeconds: 2700
+          # One night's worth, so the log of the run that did the work is kept.
+          successfulJobsHistory: 5
+          failedJobsHistory: 5
+        containers:
+          main:
+            # Not the Immich server itself: this image has Node and a sharp build
+            # that can read iPhone HEIC photos. Keep the tag the same as
+            # immich/app/server/helm-release.yaml.
+            image:
+              repository: ghcr.io/immich-app/immich-server
+              tag: v3.4.2
+            command:
+              - node
+              - /app/frame-photos.mjs
+              - run
+            env:
+              TZ: America/New_York
+              STATE_DIR: /state
+              # Comma-separated name=address pairs. Each TV also needs a UniFi NAT
+              # rule: Frame TVs refuse connections from other subnets.
+              TVS: office=10.0.1.74
+              SCREENS: "40" # new ones each night
+              KEEP: "40" # how many stay on the TV
+              MINUTES: "15" # how long each one is shown
+            envFrom:
+              - secretRef:
+                  name: frame-photos-secret
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: ["ALL"]}
+            resources:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+              limits:
+                memory: 2Gi
+
+    persistence:
+      scripts:
+        type: configMap
+        name: frame-photos-scripts
+        globalMounts:
+          - path: /app
+            readOnly: true
+      state:
+        existingClaim: frame-photos
+        globalMounts:
+          - path: /state
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp

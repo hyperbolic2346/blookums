@@ -17,6 +17,7 @@ patches:
 resources:
   - ./_pvc/ks.yaml
   - ./bazarr/ks.yaml
+  - ./frame-photos/ks.yaml
   - ./immich/ks.yaml
   - ./jellyfin/ks.yaml
   - ./lidarr/ks.yaml
