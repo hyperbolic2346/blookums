@@ -1,0 +1,15 @@
+---
+# Which photos were shown, what is on each TV, and tonight's prepared images.
+# Not worth a backup, so no volsync.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: frame-photos
+  namespace: media
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+  storageClassName: ceph-ssd-3-replica

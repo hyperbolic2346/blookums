@@ -1,0 +1,21 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: media
+resources:
+  - ./externalsecret.yaml
+  - ./helmrelease.yaml
+  - ./ocirepository.yaml
+  - ./pvc.yaml
+configMapGenerator:
+  - name: frame-photos-scripts
+    files:
+      - ./scripts/frame-photos.mjs
+      - ./scripts/themes.mjs
+      - ./scripts/tv.mjs
+generatorOptions:
+  disableNameSuffixHash: true
+  annotations:
+    # JavaScript is taken as written: no ${...} substitution, even if ks.yaml
+    # gains a postBuild one day.
+    kustomize.toolkit.fluxcd.io/substitute: disabled
