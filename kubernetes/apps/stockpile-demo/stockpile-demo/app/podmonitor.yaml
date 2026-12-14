@@ -1,0 +1,20 @@
+---
+# Scrapes the demo worker's /metrics on its health port (8091, named "metrics"
+# in the HelmRelease): the demo's shops (stockpile docs/metrics.md "The demo's
+# shops"). No Service: the port has none, and the network policy admits only
+# the node and Prometheus. Job label: stockpile-demo/stockpile-demo-worker.
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/podmonitor_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: stockpile-demo-worker
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: stockpile-demo
+      app.kubernetes.io/controller: worker
+  podMetricsEndpoints:
+    - port: metrics
+      path: /metrics
+      interval: 60s
+      scrapeTimeout: 30s

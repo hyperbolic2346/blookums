@@ -1,0 +1,99 @@
+---
+# The demo's catalog snapshot (stockpile#1135, docs/demo-deploy.md "The
+# catalog"): the real catalog — products, the platform distributors' offers,
+# the featured products' photos — copied from production's database into the
+# demo's, with every dealer cost scrambled. The demo never syncs a distributor
+# and holds no distributor login; this is the only way a catalog gets in.
+#
+# Never scheduled: suspended for good, and run by hand.
+#
+# The first load, once the api is up (its init chain has migrated and seeded —
+# the order matters: migrate, seed, THEN this):
+#
+#   kubectl -n stockpile-demo create job --from=cronjob/stockpile-demo-catalog catalog-1
+#   kubectl -n stockpile-demo logs -f job/catalog-1
+#
+# It prints tables and counts only. Exit 0 done, 2 refused (it says why), 1
+# failed part-way: run it again. Until it has run, the worker still builds
+# shops, on an empty catalog, with every scenario left out; they are rebuilt
+# within the hour (DEMO_POOL_MAX_AGE_MINUTES), or at once by restarting the
+# simulated services.
+#
+# A refresh is the same command, and is refused while any demo shop exists
+# (shops hold units, prices and listings of those products). So: set
+# DEMO_POOL_SIZE to "0" in config.yaml (a PR), restart the simulated services
+# so the worker deletes every shop, wait until none is left, run this, and put
+# the pool back. The worker has to stay up throughout: it is what deletes the
+# shops. Not decided: how often.
+#
+# It reads production through the migration rehearsal's READ-ONLY role, from a
+# replica, on one connection, in a read-only session. It is the only pod in the
+# namespace with a way to production's database (networkpolicy.yaml), and it
+# refuses a target not named *_demo, by its URL and again by the database's own
+# word. It needs none of the demo's settings, so it loads none.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: stockpile-demo-catalog
+spec:
+  # Never runs by itself (suspend, below); the schedule is only a required field.
+  schedule: "0 0 1 1 *"
+  suspend: true
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 3600
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: stockpile-demo-catalog
+        spec:
+          restartPolicy: Never
+          enableServiceLinks: false
+          automountServiceAccountToken: false
+          imagePullSecrets:
+            - name: stockpile-demo-ghcr-pull
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                  - matchExpressions:
+                      - key: node-role.kubernetes.io/control-plane
+                        operator: DoesNotExist
+                      - key: kubernetes.io/hostname
+                        operator: NotIn
+                        values: ["wally"]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: snapshot
+              # Its own marker, so image automation moves it with the api.
+              image: ghcr.io/nerdbucketinc/stockpile-api:1.0.35 # {"$imagepolicy": "flux-system:stockpile-api-demo"}
+              # --replace takes out a catalog that is already there (a failed
+              # run's partial one, or the last one at a refresh); on an empty
+              # database it changes nothing.
+              command: ["node", "dist/tools/demo-catalog-snapshot.js", "--confirm-demo-catalog", "--replace"]
+              envFrom:
+                - secretRef:
+                    name: stockpile-demo-catalog
+              env:
+                - name: CHECKPOINT_DISABLE
+                  value: "1"
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 256Mi
+                limits:
+                  memory: 1Gi

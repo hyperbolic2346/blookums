@@ -34,6 +34,19 @@ spec:
   secretRef:
     name: ghcr-pull
 ---
+# The demo only (stockpile#1133, docs/simulated-services.md): a simulated
+# FastBound and EasyPost and a mail sink. Production never runs it.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: stockpile-simulated-services
+  namespace: flux-system
+spec:
+  image: ghcr.io/nerdbucketinc/stockpile-simulated-services
+  interval: 10m
+  secretRef:
+    name: ghcr-pull
+---
 # The sales page (stockpile apps/site): static files behind nginx, its own
 # image so it never rides on the app's deploys.
 apiVersion: image.toolkit.fluxcd.io/v1

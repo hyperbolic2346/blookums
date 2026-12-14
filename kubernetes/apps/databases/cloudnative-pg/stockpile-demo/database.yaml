@@ -1,0 +1,20 @@
+---
+# The Stockpile demo's database (stockpile#1130), owned by its app role. The
+# name matters: the demo refuses to start, migrate or seed on a database not
+# named *_demo, and production and staging refuse to open one that is.
+# Declared here so the demo namespace never holds the superuser's login.
+# Everything in it is invented or a scrambled catalog copy; retained anyway if
+# this object goes, so deleting it stays a manual step.
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/postgresql.cnpg.io/database_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: stockpile-demo
+  namespace: databases
+spec:
+  cluster:
+    name: postgres
+  name: stockpile_demo
+  owner: stockpile_demo
+  ensure: present
+  databaseReclaimPolicy: retain
