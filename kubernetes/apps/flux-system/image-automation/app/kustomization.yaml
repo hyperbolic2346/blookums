@@ -7,4 +7,5 @@ resources:
   - ./imagerepository.yaml
   - ./imagepolicy.yaml
   - ./imagepolicy-stockpile-staging.yaml
+  - ./imagepolicy-stockpile-demo.yaml
   - ./imageupdateautomation.yaml

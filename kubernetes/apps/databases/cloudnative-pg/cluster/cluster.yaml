@@ -83,6 +83,10 @@ spec:
       # this cluster's databases).
       - host stockpile_staging stockpile_staging_public 10.42.0.0/16 scram-sha-256
       - host all stockpile_staging_public all reject
+      # The Stockpile demo (apps/stockpile-demo, role below): its own database
+      # only, from pods. Never production's stockpile, never staging's.
+      - host stockpile_demo stockpile_demo 10.42.0.0/16 scram-sha-256
+      - host all stockpile_demo all reject
   managed:
     roles:
       # Login for Stockpile's migration rehearsal (ci namespace, PodTemplate
@@ -156,6 +160,19 @@ spec:
         connectionLimit: 8
         passwordSecret:
           name: stockpile-staging-public-db
+      # The Stockpile demo (apps/stockpile-demo, stockpile#1130): the demo's
+      # api, worker, migrations and catalog snapshot. Password: 1Password item
+      # "stockpile-demo", through the ExternalSecret in ../stockpile-demo. Its
+      # database is the Database object there, which it owns (migrations run
+      # there; the demo deletes whole shops). No memberships.
+      - name: stockpile_demo
+        ensure: present
+        comment: Stockpile demo app (stockpile-demo namespace)
+        login: true
+        inherit: false
+        connectionLimit: 30
+        passwordSecret:
+          name: stockpile-demo-db
   # Backups and WAL archiving go through the Barman Cloud Plugin; the bucket,
   # credentials and retention live in the ObjectStore (objectstore.yaml).
   plugins:

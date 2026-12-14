@@ -1,0 +1,48 @@
+---
+# The demo's settings, in ONE place (stockpile docs/demo-deploy.md "Settings,
+# process by process"): every container that runs the Stockpile api image here
+# (the api, its init steps, the worker) loads this whole map through envFrom,
+# so none of them can run as anything but a demo. The api and the worker also
+# refuse to start unless it reads exactly that (their commands, in
+# helmrelease.yaml), and the app itself refuses to boot as a demo with a
+# setting that reaches a real system, or on a database not named *_demo.
+#
+# Nothing here is a secret and nothing here is real: do not copy a setting in
+# from production's or staging's release. The app lists what it refuses
+# (DEMO_REFUSED_ENV, stockpile apps/api/src/demo/demo-mode.ts).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: stockpile-demo-env
+  namespace: stockpile-demo
+data:
+  STOCKPILE_ENV: demo
+  # Every outside call goes to its simulated service below, or is refused,
+  # reads included.
+  OUTBOUND_MODE: demo
+  REDIS_URL: "redis://stockpile-demo-redis.stockpile-demo.svc.cluster.local:6379"
+  # The one browser origin allowed to call the api, and the address the
+  # (simulated) bound book is told for webhooks.
+  CORS_ORIGINS: "https://stockpile-demo.${SECRET_DOMAIN}"
+  BOOK_WEBHOOK_BASE_URL: "https://stockpile-demo.${SECRET_DOMAIN}"
+  # Required: the demo's license list is invented and seeded, never fetched.
+  ATF_LISTING_ARCGIS: "off"
+  # The fake GunBroker (stockpile#332, #1132): one invented seller per demo
+  # shop. The dev key must be exactly this made-up literal.
+  GUNBROKER_API_BASE: "http://stockpile-demo-fake-gunbroker.stockpile-demo.svc.cluster.local:8080"
+  GB_DEV_KEY: "stockpile-demo-not-a-key"
+  GB_SANDBOX_DEV_KEY: "stockpile-demo-not-a-key"
+  # The simulated FastBound and EasyPost (stockpile#1133): one origin for
+  # both, and its mail sink, which takes every email and sends none on.
+  DEMO_FASTBOUND_BASE: "http://stockpile-demo-simulated-services.stockpile-demo.svc.cluster.local:8080"
+  DEMO_EASYPOST_BASE: "http://stockpile-demo-simulated-services.stockpile-demo.svc.cluster.local:8080"
+  OUTBOUND_MAIL_CAPTURE: "smtp://stockpile-demo-simulated-services.stockpile-demo.svc.cluster.local:1025"
+  # The shops' limits are the app's defaults (stockpile docs/demo.md): 200
+  # shops at once, 10 kept ready, deleted after 2 hours idle or 24 hours old.
+  # To change one, set it here: the api and the worker must read the same.
+  #   DEMO_SHOPS_MAX, DEMO_POOL_SIZE, DEMO_SHOP_IDLE_MINUTES,
+  #   DEMO_SHOP_MAX_AGE_HOURS, DEMO_POOL_MAX_AGE_MINUTES, DEMO_SHOP_MAX_ROWS,
+  #   DEMO_WRITES_PER_MINUTE
+  # Prisma's update check calls the internet, which egress refuses here.
+  CHECKPOINT_DISABLE: "1"
+  PRISMA_HIDE_UPDATE_MESSAGE: "1"

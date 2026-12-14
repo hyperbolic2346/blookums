@@ -1,0 +1,413 @@
+# The Stockpile DEMO (stockpile#1130, #1138; stockpile docs/demo.md and
+# docs/demo-deploy.md): a sandbox that looks connected to everything and
+# reaches nothing. A visitor clicks Try the demo and gets an invented shop of
+# their own; the worker keeps a pool of them ready and deletes each one when
+# its visitor has gone.
+#
+#   - Data: its own database stockpile_demo (databases/cloudnative-pg/
+#     stockpile-demo), holding a scrambled-cost copy of the catalog
+#     (catalog-cronjob.yaml) and the visitors' invented shops. Nothing of a
+#     real shop or customer is ever in it.
+#   - Outside calls: OUTBOUND_MODE=demo, from config.yaml, which every api
+#     container here loads. A call to GunBroker, FastBound or EasyPost goes to
+#     its stand-in below; every other outside call is refused, reads included.
+#     Email goes to the simulated services' mail sink, which keeps none.
+#   - Reach: the INTERNAL gateway only, until someone has clicked through it
+#     on the real catalog (route, at the end).
+#   - Egress: no pod here has a route out of the cluster (networkpolicy.yaml),
+#     on top of the app's own guard.
+#   - Credentials: the demo's own 1Password item, role, key and Redis. No
+#     Google client and no distributor, marketplace, carrier or gateway
+#     credential: the app refuses to start as a demo with one.
+#   - Images: released tags (X.Y.Z), its own policies
+#     (flux-system/image-automation imagepolicy-stockpile-demo.yaml). A release
+#     that restarts the simulated services ends every visit in progress: its
+#     accounts are in memory, the worker drops the shops that lost theirs and
+#     builds a new pool within minutes. Deliberate (docs/demo-deploy.md
+#     "Releases, restarts and live shops").
+#   - Not run: the online store's public api and the storefront (a demo shop
+#     has no website), Mailpit (nobody reads a demo's mail).
+#
+# Pods stay off wally (small image disk) and the control plane.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: stockpile-demo
+  namespace: stockpile-demo
+spec:
+  interval: 30m
+  timeout: 15m
+  chartRef:
+    kind: OCIRepository
+    name: stockpile-demo
+  maxHistory: 2
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  uninstall:
+    keepHistory: false
+  values:
+    defaultPodOptions:
+      imagePullSecrets:
+        - name: stockpile-demo-ghcr-pull
+      # No Service's address as an environment variable in any pod: the demo
+      # reads its settings from config.yaml and its Secret, nothing else.
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node-role.kubernetes.io/control-plane
+                    operator: DoesNotExist
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values: ["wally"]
+    controllers:
+      # One replica: the start's limit of ten per address is counted in each
+      # api process.
+      api:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          terminationGracePeriodSeconds: 30
+        initContainers:
+          # Nothing runs, migrations included, on an image without the demo
+          # (stockpile#1131 and later): a cheap look for its preflight.
+          00-demo-image:
+            image: &apiImage
+              repository: ghcr.io/nerdbucketinc/stockpile-api
+              # A placeholder until the first release that carries the demo is
+              # tagged: image automation writes the real one.
+              tag: 1.0.35 # {"$imagepolicy": "flux-system:stockpile-api-demo:tag"}
+            command:
+              - sh
+              - -c
+              - >-
+                test -f dist/demo/preflight.js && test -f dist/tools/demo-catalog-snapshot.js || { echo 'Refusing to start: this image has no demo (dist/demo/preflight.js); it needs a Stockpile release that ships it.' >&2; exit 1; }; echo 'demo present'
+          # The preflight goes in front of migrate: it exits 1, with the
+          # reasons, on a wrong setting or a database not named *_demo, before
+          # a migration is written. The database and its role are CNPG objects
+          # (databases/cloudnative-pg/stockpile-demo): no superuser login in
+          # this namespace.
+          01-migrate:
+            image: *apiImage
+            command: ["sh", "-c", "node dist/demo/preflight.js && npx prisma migrate deploy"]
+            envFrom: &envFrom
+              - configMapRef:
+                  name: stockpile-demo-env
+              - secretRef:
+                  name: stockpile-demo-secret
+          # The seed (idempotent, additive; it makes the same check itself).
+          # Needed: it makes the platform's base rows, the default shop among
+          # them, which a signed-out request is resolved to. The catalog
+          # snapshot is loaded AFTER it, never before (catalog-cronjob.yaml).
+          02-seed:
+            image: *apiImage
+            command: ["node", "dist/seed/main.js"]
+            envFrom: *envFrom
+        containers:
+          main:
+            image: *apiImage
+            # Fail closed: no start unless this container's own environment
+            # says demo twice, so a change that drops either can't slip by.
+            command:
+              - sh
+              - -c
+              - >-
+                node -e "if (process.env.OUTBOUND_MODE !== 'demo' || process.env.STOCKPILE_ENV !== 'demo') { console.error('Refusing to start: the demo needs OUTBOUND_MODE=demo and STOCKPILE_ENV=demo (stockpile#1131).'); process.exit(1); }" && exec node dist/main.js
+            env:
+              # The staff api; required in production mode, which the image sets.
+              API_MODE: "staff"
+              API_PORT: "8000"
+              AUTH_REQUIRE_STRONG_SECRET: "true"
+            envFrom: *envFrom
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/health
+                    port: 8000
+                  initialDelaySeconds: 10
+                  periodSeconds: 15
+                  timeoutSeconds: 2
+                  failureThreshold: 3
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/health/ready
+                    port: 8000
+                  initialDelaySeconds: 5
+                  periodSeconds: 5
+                  timeoutSeconds: 2
+                  failureThreshold: 2
+              startup:
+                enabled: false
+            resources:
+              requests:
+                cpu: 25m
+                memory: 192Mi
+              limits:
+                memory: 512Mi
+      # One worker runs every job family. It builds the pool of shops, polls
+      # the stand-ins for each shop, and deletes the shops whose visitors left.
+      worker:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        strategy: Recreate
+        pod:
+          terminationGracePeriodSeconds: 30
+        containers:
+          main:
+            image: *apiImage
+            command:
+              - sh
+              - -c
+              - >-
+                node -e "if (process.env.OUTBOUND_MODE !== 'demo' || process.env.STOCKPILE_ENV !== 'demo') { console.error('Refusing to start: the demo needs OUTBOUND_MODE=demo and STOCKPILE_ENV=demo (stockpile#1131).'); process.exit(1); }" && exec node dist/worker/main.js
+            # WORKER_FAMILIES unset: this one worker runs every job family.
+            envFrom: *envFrom
+            # The health port also serves /metrics (stockpile docs/metrics.md
+            # "The demo's shops"; podmonitor.yaml).
+            ports:
+              - name: metrics
+                containerPort: 8091
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: 8091
+                  initialDelaySeconds: 30
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 4
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /readyz
+                    port: 8091
+                  initialDelaySeconds: 5
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              startup:
+                enabled: false
+            resources:
+              requests:
+                cpu: 25m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+      web:
+        strategy: RollingUpdate
+        rollingUpdate:
+          surge: 1
+          unavailable: 0
+        containers:
+          main:
+            image:
+              repository: ghcr.io/nerdbucketinc/stockpile-web
+              tag: 1.0.35 # {"$imagepolicy": "flux-system:stockpile-web-demo:tag"}
+            env:
+              PUBLIC_API_URL: "https://stockpile-demo.${SECRET_DOMAIN}"
+              PORT: "3000"
+              # No Umami: the demo's visits stay out of prod's stats.
+            probes:
+              liveness: &webProbe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: 3000
+                  initialDelaySeconds: 5
+                  periodSeconds: 30
+                  timeoutSeconds: 2
+                  failureThreshold: 3
+              readiness: *webProbe
+              startup:
+                enabled: false
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 192Mi
+      # Its own ephemeral Redis: the worker's queues and schedules and the
+      # start tokens' "used" marks. Nothing in it needs to survive a restart.
+      redis:
+        containers:
+          main:
+            image:
+              repository: public.ecr.aws/docker/library/redis
+              tag: 8-alpine
+            command: ["redis-server", "--save", "", "--appendonly", "no"]
+            probes:
+              liveness: &redisProbe
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: 6379
+                  initialDelaySeconds: 5
+                  periodSeconds: 20
+              readiness: *redisProbe
+              startup:
+                enabled: false
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 256Mi
+      # The fake GunBroker (stockpile#332, #1132): every answer invented, one
+      # seller per demo shop, made and deleted by the demo through its admin
+      # door. It calls nothing. Its sellers are kept in /data, an emptyDir: they
+      # survive the container restarting, not the pod being replaced (then the
+      # worker drops the shops and builds new ones, as for the simulated
+      # services).
+      fake-gunbroker:
+        strategy: Recreate
+        containers:
+          main:
+            image:
+              repository: ghcr.io/nerdbucketinc/stockpile-fake-gunbroker
+              tag: 1.0.35 # {"$imagepolicy": "flux-system:stockpile-fake-gunbroker-demo:tag"}
+            env:
+              FAKE_GUNBROKER_ADMIN_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: stockpile-demo-fake-gunbroker
+                    key: FAKE_GUNBROKER_ADMIN_TOKEN
+              # No default seller: only the ones the demo makes, one per shop.
+              FAKE_GUNBROKER_DEFAULT_SELLER: "off"
+              FAKE_GUNBROKER_STATE_DIR: /data
+            probes:
+              liveness: &standInProbe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: 8080
+                  initialDelaySeconds: 3
+                  periodSeconds: 20
+              readiness: *standInProbe
+              startup:
+                enabled: false
+            resources:
+              requests:
+                cpu: 10m
+                memory: 48Mi
+              limits:
+                memory: 256Mi
+      # The simulated FastBound and EasyPost, and the mail sink (stockpile#1133,
+      # docs/simulated-services.md): one account per demo shop in each, in
+      # memory. A restart drops every shop (above). The sink keeps no mail.
+      simulated-services:
+        strategy: Recreate
+        containers:
+          main:
+            image:
+              repository: ghcr.io/nerdbucketinc/stockpile-simulated-services
+              # A placeholder until the first release after the cluster build
+              # learned this image (ci/dispatcher config.json).
+              tag: 1.0.35 # {"$imagepolicy": "flux-system:stockpile-simulated-services-demo:tag"}
+            env:
+              SIM_ADMIN_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: stockpile-demo-simulated-services
+                    key: SIM_ADMIN_TOKEN
+              # Where a FastBound webhook is posted: the api inside the
+              # cluster, whatever public address Stockpile registered.
+              SIM_WEBHOOK_BASE: "http://stockpile-demo-api.stockpile-demo.svc.cluster.local:8000"
+            probes:
+              liveness: *standInProbe
+              readiness: *standInProbe
+              startup:
+                enabled: false
+            resources:
+              requests:
+                cpu: 10m
+                memory: 48Mi
+              limits:
+                memory: 256Mi
+    service:
+      api:
+        controller: api
+        ports:
+          http:
+            port: 8000
+      web:
+        controller: web
+        ports:
+          http:
+            port: 3000
+      redis:
+        controller: redis
+        ports:
+          redis:
+            port: 6379
+      # Cluster-internal, both: no route. Their admin doors make and delete
+      # accounts; only the api and the worker call them (networkpolicy.yaml).
+      fake-gunbroker:
+        controller: fake-gunbroker
+        ports:
+          http:
+            port: 8080
+      simulated-services:
+        controller: simulated-services
+        ports:
+          http:
+            port: 8080
+          smtp:
+            port: 1025
+    persistence:
+      fake-gunbroker-state:
+        type: emptyDir
+        advancedMounts:
+          fake-gunbroker:
+            main:
+              - path: /data
+    route:
+      # INTERNAL gateway (home network) until someone has clicked through a
+      # shop on the real catalog. To publish it: parentRefs name external
+      # (sectionName https stays); the wildcard DNS and tunnel entries already
+      # cover the name. Only after that does the sales page get its button
+      # (SITE_DEMO_URL on stockpile-site).
+      app:
+        hostnames: ["stockpile-demo.${SECRET_DOMAIN}"]
+        parentRefs:
+          - name: internal
+            namespace: kube-system
+            sectionName: https
+        rules:
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /api
+            backendRefs:
+              - identifier: api
+                port: 8000
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /
+            backendRefs:
+              - identifier: web
+                port: 3000

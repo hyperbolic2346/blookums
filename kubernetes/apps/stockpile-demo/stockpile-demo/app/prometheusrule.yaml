@@ -1,0 +1,64 @@
+---
+# Alerts on the demo worker's /metrics (stockpile docs/demo-deploy.md "What to
+# watch"; scraped by podmonitor.yaml). All warning: nobody's shop or money is
+# behind the demo, only a visitor being told "busy".
+#
+# Flux post-build substitution is strict about a dollar sign before a brace:
+# annotations use "{{ $value }}" / "{{ $labels.x }}" only.
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: stockpile-demo
+spec:
+  groups:
+    - name: stockpile-demo
+      rules:
+        # If this fires, the others below are not evaluating.
+        - alert: StockpileDemoWorkerMetricsDown
+          expr: up{job="stockpile-demo/stockpile-demo-worker"} == 0
+          for: 15m
+          labels: { severity: warning }
+          annotations:
+            summary: >-
+              The demo's worker is not answering /metrics — no shops are being
+              built or deleted, and its other alerts are silent.
+        - alert: StockpileDemoBusy
+          expr: max without (pod, instance) (stockpile_demo_busy) == 1
+          for: 5m
+          labels: { severity: warning }
+          annotations:
+            summary: >-
+              A visitor clicking Try the demo is told "busy": no shop is ready,
+              or the demo is at its cap. Check the worker's log, both stand-ins'
+              /healthz, and whether claimed shops are at the cap.
+        - alert: StockpileDemoPoolNotBuilding
+          expr: >-
+            max without (pod, instance) (stockpile_demo_shops{status="READY"}) == 0
+            and on ()
+            max without (pod, instance) (stockpile_demo_shops{status="CLAIMED"})
+            < on () max without (pod, instance) (stockpile_demo_shops_max)
+          for: 10m
+          labels: { severity: warning }
+          annotations:
+            summary: >-
+              The demo has no shop ready and is not full: the worker is not
+              building the pool (a stand-in down, or a build that keeps failing).
+        - alert: StockpileDemoFull
+          expr: >-
+            max without (pod, instance) (stockpile_demo_shops{status="CLAIMED"})
+            >= on () 0.9 * max without (pod, instance) (stockpile_demo_shops_max)
+          for: 1h
+          labels: { severity: warning }
+          annotations:
+            summary: >-
+              The demo has been at or near its cap of shops for an hour: full of
+              visitors, or somebody is collecting shops.
+        - alert: StockpileDemoShopNotDeleted
+          expr: max without (pod, instance) (stockpile_demo_oldest_reaping_age_seconds) > 900
+          for: 5m
+          labels: { severity: warning }
+          annotations:
+            summary: >-
+              A demo shop has waited over 15 minutes to be deleted — a step
+              keeps failing, usually a stand-in not answering.

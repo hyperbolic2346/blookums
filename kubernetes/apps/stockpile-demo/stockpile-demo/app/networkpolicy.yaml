@@ -1,0 +1,393 @@
+---
+# Network rules for the stockpile-demo pods (stockpile docs/demo-deploy.md "No
+# way out"). The app already refuses every outside call in a demo; this is the
+# second wall: a mistake in the app still reaches nothing.
+#
+# NO pod in this namespace has a route out of the cluster. Every policy below
+# names its egress, and none names anything outside: no toFQDNs, no world, no
+# other namespace but DNS and the demo's own database. Do not add one. A real
+# GunBroker, FastBound, EasyPost, Google or distributor host has no place here.
+#
+# Sources:
+#   host    - kubelet probes (the node the pod runs on)
+#   ingress - the Cilium Gateway API proxies, which is how HTTPRoute traffic
+#             reaches the api and the web
+#
+# DNS is allowed so service names resolve. A name outside the cluster may still
+# resolve; nothing can connect to what it resolves to.
+#
+# Check it from a pod after every change here: the commands are in stockpile
+# docs/demo-deploy.md ("Check it from a pod"), with this release's names:
+# deploy/stockpile-demo-api, -worker, -web, -fake-gunbroker,
+# -simulated-services.
+#
+# First, for any pod in the namespace that no policy below selects (a debug
+# pod, a Job nobody wrote a policy for): the node in, DNS out, nothing else.
+# Cilium adds the allow-lists of every policy that selects a pod, so the ones
+# below only ever add to this.
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: stockpile-demo-default
+spec:
+  endpointSelector: {}
+  ingress:
+    - fromEntities:
+        - host
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+---
+# The api: the gateway in, and the simulated FastBound's webhooks (it posts
+# each event to the api inside the cluster, SIM_WEBHOOK_BASE). Out: DNS, the
+# database primary, this release's Redis and the two stand-ins.
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: stockpile-demo-api
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: stockpile-demo
+      app.kubernetes.io/controller: api
+  ingress:
+    - fromEntities:
+        - host
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "8000"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: stockpile-demo
+            app.kubernetes.io/controller: simulated-services
+      toPorts:
+        - ports:
+            - port: "8000"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: databases
+            cnpg.io/cluster: postgres
+            cnpg.io/instanceRole: primary
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: stockpile-demo
+            app.kubernetes.io/controller: redis
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    # The fake GunBroker (stockpile#332): its API and its admin door.
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: stockpile-demo
+            app.kubernetes.io/controller: fake-gunbroker
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # The simulated FastBound and EasyPost (8080) and the mail sink (1025).
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: stockpile-demo
+            app.kubernetes.io/controller: simulated-services
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+            - port: "1025"
+              protocol: TCP
+---
+# The worker serves only its health port (8091): /healthz and /readyz for the
+# kubelet (the node), /metrics for Prometheus. Out: as the api.
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: stockpile-demo-worker
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: stockpile-demo
+      app.kubernetes.io/controller: worker
+  ingress:
+    - fromEntities:
+        - host
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "8091"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: databases
+            cnpg.io/cluster: postgres
+            cnpg.io/instanceRole: primary
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: stockpile-demo
+            app.kubernetes.io/controller: redis
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    # The fake GunBroker (stockpile#332): its API and its admin door.
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: stockpile-demo
+            app.kubernetes.io/controller: fake-gunbroker
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # The simulated FastBound and EasyPost (8080) and the mail sink (1025).
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: stockpile-demo
+            app.kubernetes.io/controller: simulated-services
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+            - port: "1025"
+              protocol: TCP
+---
+# The web pod holds no secret and no database login, and calls nothing: the
+# browser calls the api. The gateway in; DNS out and nothing else.
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: stockpile-demo-web
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: stockpile-demo
+      app.kubernetes.io/controller: web
+  ingress:
+    - fromEntities:
+        - host
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+---
+# Redis is this release's api and worker's only.
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: stockpile-demo-redis
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: stockpile-demo
+      app.kubernetes.io/controller: redis
+  ingress:
+    - fromEntities:
+        - host
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: stockpile-demo
+            app.kubernetes.io/controller: api
+        - matchLabels:
+            app.kubernetes.io/instance: stockpile-demo
+            app.kubernetes.io/controller: worker
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+---
+# The fake GunBroker: this release's api and worker call it, its admin door
+# included (a bearer-token door that makes and deletes sellers). No route, no
+# gateway. It calls nothing.
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: stockpile-demo-fake-gunbroker
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: stockpile-demo
+      app.kubernetes.io/controller: fake-gunbroker
+  ingress:
+    - fromEntities:
+        - host
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: stockpile-demo
+            app.kubernetes.io/controller: api
+        - matchLabels:
+            app.kubernetes.io/instance: stockpile-demo
+            app.kubernetes.io/controller: worker
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+---
+# The simulated FastBound and EasyPost (8080) and the mail sink (1025): this
+# release's api and worker only. No route, no gateway. It calls back only
+# into the namespace: FastBound's webhooks, to the api.
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: stockpile-demo-simulated-services
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: stockpile-demo
+      app.kubernetes.io/controller: simulated-services
+  ingress:
+    - fromEntities:
+        - host
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: stockpile-demo
+            app.kubernetes.io/controller: api
+        - matchLabels:
+            app.kubernetes.io/instance: stockpile-demo
+            app.kubernetes.io/controller: worker
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+            - port: "1025"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: stockpile-demo
+            app.kubernetes.io/controller: api
+      toPorts:
+        - ports:
+            - port: "8000"
+              protocol: TCP
+---
+# The catalog snapshot Job (catalog-cronjob.yaml): the only pod here with a
+# way to production's database, and only to read it, as the rehearsal's
+# read-only role, from a replica. It writes the demo's database on the primary.
+# The node in; DNS and the database out.
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: stockpile-demo-catalog
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: stockpile-demo-catalog
+  ingress:
+    - fromEntities:
+        - host
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: databases
+            cnpg.io/cluster: postgres
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP

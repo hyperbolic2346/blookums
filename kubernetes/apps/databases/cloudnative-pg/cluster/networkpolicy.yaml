@@ -67,6 +67,7 @@ spec:
                 - media
                 - observability
                 - pixy
+                - stockpile-demo
                 - stockpile-staging
                 - sutler-staging
                 - tally

@@ -1,0 +1,65 @@
+---
+# The Stockpile DEMO (stockpile#1130, apps/stockpile-demo) follows released
+# semver tags, as production does: a release rolls the demo by itself. Its own
+# policies, so a rollback pin on production's never moves the demo, and the
+# other way round. The two stand-ins (fake GunBroker, simulated services) are
+# built and tagged with the api and web (ci/dispatcher config.json).
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: stockpile-api-demo
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: stockpile-api
+  filterTags:
+    pattern: '^(?P<version>\d+\.\d+\.\d+)$'
+    extract: '$version'
+  policy:
+    semver:
+      range: '>=0.0.0'
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: stockpile-web-demo
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: stockpile-web
+  filterTags:
+    pattern: '^(?P<version>\d+\.\d+\.\d+)$'
+    extract: '$version'
+  policy:
+    semver:
+      range: '>=0.0.0'
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: stockpile-fake-gunbroker-demo
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: stockpile-fake-gunbroker
+  filterTags:
+    pattern: '^(?P<version>\d+\.\d+\.\d+)$'
+    extract: '$version'
+  policy:
+    semver:
+      range: '>=0.0.0'
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: stockpile-simulated-services-demo
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: stockpile-simulated-services
+  filterTags:
+    pattern: '^(?P<version>\d+\.\d+\.\d+)$'
+    extract: '$version'
+  policy:
+    semver:
+      range: '>=0.0.0'
