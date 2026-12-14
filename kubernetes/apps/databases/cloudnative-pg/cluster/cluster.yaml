@@ -7,7 +7,7 @@ metadata:
   namespace: databases
 spec:
   instances: 3
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-bookworm@sha256:d825d5e01fb77bb25219f5273b569bdd6011b4268d6aa7af1dd8dce25228cf45
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-system-bookworm@sha256:70f9bd7c77f1b30c1040b101be23f6f49c526eaa5cd612e98afe778731989ec3
   enableSuperuserAccess: true
   primaryUpdateStrategy: unsupervised
   # Only read when the cluster is created (a rebuild from git): recover from
