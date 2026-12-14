@@ -1,4 +1,3 @@
----
 # The demo's catalog snapshot (stockpile#1135, docs/demo-deploy.md "The
 # catalog"): the real catalog — products, the platform distributors' offers,
 # the featured products' photos — copied from production's database into the
@@ -76,7 +75,7 @@ spec:
           containers:
             - name: snapshot
               # Its own marker, so image automation moves it with the api.
-              image: ghcr.io/nerdbucketinc/stockpile-api:1.0.35 # {"$imagepolicy": "flux-system:stockpile-api-demo"}
+              image: ghcr.io/nerdbucketinc/stockpile-api:1.0.36 # {"$imagepolicy": "flux-system:stockpile-api-demo"}
               # --replace takes out a catalog that is already there (a failed
               # run's partial one, or the last one at a refresh); on an empty
               # database it changes nothing.
