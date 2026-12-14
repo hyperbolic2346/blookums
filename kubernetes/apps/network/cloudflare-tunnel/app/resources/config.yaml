@@ -30,6 +30,12 @@ ingress:
     originRequest:
       # Match the https-nerdbucket listener's wildcard cert (*.${SECRET_DOMAIN_NERDBUCKET})
       originServerName: "stockpile.${SECRET_DOMAIN_NERDBUCKET}"
+  # The Stockpile demo (apps/stockpile-demo): public, on the same listener
+  # and wildcard cert as production's stockpile.
+  - hostname: "demo.${SECRET_DOMAIN_NERDBUCKET}"
+    service: *svc-external
+    originRequest:
+      originServerName: "demo.${SECRET_DOMAIN_NERDBUCKET}"
   - hostname: "sutler-staging.${SECRET_DOMAIN_NERDBUCKET}"
     service: *svc-external
     originRequest:
