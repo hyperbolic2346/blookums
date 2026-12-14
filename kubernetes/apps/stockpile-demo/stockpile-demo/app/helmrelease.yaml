@@ -78,7 +78,8 @@ spec:
           terminationGracePeriodSeconds: 30
         initContainers:
           # Nothing runs, migrations included, on an image without the demo
-          # (stockpile#1131 and later): a cheap look for its preflight.
+          # (stockpile#1131 through #1136): a cheap look for its first piece and
+          # its last, each named when it is the one missing.
           00-demo-image:
             image: &apiImage
               repository: ghcr.io/nerdbucketinc/stockpile-api
@@ -89,7 +90,9 @@ spec:
               - sh
               - -c
               - >-
-                test -f dist/demo/preflight.js && test -f dist/tools/demo-catalog-snapshot.js || { echo 'Refusing to start: this image has no demo (dist/demo/preflight.js); it needs a Stockpile release that ships it.' >&2; exit 1; }; echo 'demo present'
+                test -f dist/demo/preflight.js || { echo 'Refusing to start: this image is missing dist/demo/preflight.js; the demo needs a Stockpile release that ships all of it.' >&2; exit 1; };
+                test -f dist/tools/demo-catalog-snapshot.js || { echo 'Refusing to start: this image is missing dist/tools/demo-catalog-snapshot.js; the demo needs a Stockpile release that ships all of it.' >&2; exit 1; };
+                echo 'demo present'
           # The preflight goes in front of migrate: it exits 1, with the
           # reasons, on a wrong setting or a database not named *_demo, before
           # a migration is written. The database and its role are CNPG objects
