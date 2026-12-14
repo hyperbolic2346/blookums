@@ -11,7 +11,10 @@
 # Sources:
 #   host    - kubelet probes (the node the pod runs on)
 #   ingress - the Cilium Gateway API proxies, which is how HTTPRoute traffic
-#             reaches the api and the web
+#             reaches the api and the web. The demo's route is on the
+#             EXTERNAL gateway (public, through the Cloudflare tunnel); the
+#             entity is the one production's policies admit, and it is the
+#             only way in from outside: api 8000 and web 3000, no other pod.
 #
 # DNS is allowed so service names resolve. A name outside the cluster may still
 # resolve; nothing can connect to what it resolves to.

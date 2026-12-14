@@ -12,8 +12,9 @@
 #     container here loads. A call to GunBroker, FastBound or EasyPost goes to
 #     its stand-in below; every other outside call is refused, reads included.
 #     Email goes to the simulated services' mail sink, which keeps none.
-#   - Reach: the INTERNAL gateway only, until someone has clicked through it
-#     on the real catalog (route, at the end).
+#   - Reach: public, at demo.${SECRET_DOMAIN_NERDBUCKET}, through the
+#     Cloudflare tunnel and the EXTERNAL gateway as production's is (route, at
+#     the end). The sales page's Try the demo button is not set yet.
 #   - Egress: no pod here has a route out of the cluster (networkpolicy.yaml),
 #     on top of the app's own guard.
 #   - Credentials: the demo's own 1Password item, role, key and Redis. No
@@ -224,7 +225,7 @@ spec:
               repository: ghcr.io/nerdbucketinc/stockpile-web
               tag: 1.0.36 # {"$imagepolicy": "flux-system:stockpile-web-demo:tag"}
             env:
-              PUBLIC_API_URL: "https://stockpile-demo.${SECRET_DOMAIN}"
+              PUBLIC_API_URL: "https://demo.${SECRET_DOMAIN_NERDBUCKET}"
               PORT: "3000"
               # No Umami: the demo's visits stay out of prod's stats.
             probes:
@@ -386,22 +387,43 @@ spec:
             main:
               - path: /data
     route:
-      # INTERNAL gateway (home network) until someone has clicked through a
-      # shop on the real catalog. To publish it: parentRefs name external
-      # (sectionName https stays); the wildcard DNS and tunnel entries already
-      # cover the name. Only after that does the sales page get its button
-      # (SITE_DEMO_URL on stockpile-site).
+      # PUBLIC, as production's route is: the EXTERNAL gateway's
+      # https-nerdbucket listener (its wildcard certificate covers the name),
+      # reached through the Cloudflare tunnel. The name's tunnel entry and DNS
+      # record are in network/cloudflare-tunnel (resources/config.yaml,
+      # dnsendpoint.yaml). ONE host: the api takes state-changing requests
+      # from this origin only (CORS_ORIGINS, config.yaml), so the name here,
+      # there and the web's PUBLIC_API_URL change together. The sales page's
+      # button (SITE_DEMO_URL on stockpile-site) is NOT set: that page is on the
+      # internal gateway only, and the button goes on last.
+      #
+      # The api counts starts and writes per visitor address, read from
+      # X-Forwarded-For when its peer is a private address: the tunnel and the
+      # gateway pass it on, as they do for production. Not yet checked on the
+      # public path: if every visitor shared one address there (a Cloudflare
+      # rule that strips visitor addresses), they would share one start limit.
+      #
+      # No search engine should index a throwaway shop, and a crawler that
+      # followed the start would use shops up: X-Robots-Tag on every answer.
+      # Nothing at Cloudflare limits how fast shops are started; the app's own
+      # limits are all there is (a rate-limit rule there is not in this repo).
       app:
-        hostnames: ["stockpile-demo.${SECRET_DOMAIN}"]
+        hostnames: ["demo.${SECRET_DOMAIN_NERDBUCKET}"]
         parentRefs:
-          - name: internal
+          - name: external
             namespace: kube-system
-            sectionName: https
+            sectionName: https-nerdbucket
         rules:
           - matches:
               - path:
                   type: PathPrefix
                   value: /api
+            filters: &noindex
+              - type: ResponseHeaderModifier
+                responseHeaderModifier:
+                  set:
+                    - name: X-Robots-Tag
+                      value: noindex, nofollow
             backendRefs:
               - identifier: api
                 port: 8000
@@ -409,6 +431,7 @@ spec:
               - path:
                   type: PathPrefix
                   value: /
+            filters: *noindex
             backendRefs:
               - identifier: web
                 port: 3000
