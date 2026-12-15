@@ -22,12 +22,9 @@ data:
   OUTBOUND_MODE: demo
   REDIS_URL: "redis://stockpile-demo-redis.stockpile-demo.svc.cluster.local:6379"
   # The one browser origin allowed to call the api, and the address the
-  # (simulated) bound book is told for webhooks: the demo's public host (the
-  # route in helmrelease.yaml; the web's PUBLIC_API_URL names it too). The
-  # simulated book never calls it: its webhooks go to the api's Service inside
-  # the cluster (SIM_WEBHOOK_BASE).
-  CORS_ORIGINS: "https://demo.${SECRET_DOMAIN_NERDBUCKET}"
-  BOOK_WEBHOOK_BASE_URL: "https://demo.${SECRET_DOMAIN_NERDBUCKET}"
+  # (simulated) bound book is told for webhooks.
+  CORS_ORIGINS: "https://stockpile-demo.${SECRET_DOMAIN}"
+  BOOK_WEBHOOK_BASE_URL: "https://stockpile-demo.${SECRET_DOMAIN}"
   # Required: the demo's license list is invented and seeded, never fetched.
   ATF_LISTING_ARCGIS: "off"
   # The fake GunBroker (stockpile#332, #1132): one invented seller per demo
