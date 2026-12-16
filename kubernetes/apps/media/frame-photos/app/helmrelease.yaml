@@ -64,7 +64,7 @@ spec:
               STATE_DIR: /state
               # Comma-separated name=address pairs. Each TV also needs a UniFi NAT
               # rule: Frame TVs refuse connections from other subnets.
-              TVS: office=10.0.1.74
+              TVS: office=10.0.1.74,livingroom=10.0.1.116
               SCREENS: "40" # new ones each night
               KEEP: "40" # how many stay on the TV
               MINUTES: "15" # how long each one is shown
