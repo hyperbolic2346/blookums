@@ -3,6 +3,11 @@
 # watch"; scraped by podmonitor.yaml). All warning: nobody's shop or money is
 # behind the demo, only a visitor being told "busy".
 #
+# Every stockpile_* selector names namespace="stockpile-demo": production's
+# workers export the stockpile_demo_* series too, and the `on ()` matches
+# below fail ("duplicate series") when they see both. Production's rules
+# (batcave/stockpile) name namespace="batcave" for the same reason.
+#
 # Flux post-build substitution is strict about a dollar sign before a brace:
 # annotations use "{{ $value }}" / "{{ $labels.x }}" only.
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/prometheusrule_v1.json
@@ -24,7 +29,7 @@ spec:
               The demo's worker is not answering /metrics — no shops are being
               built or deleted, and its other alerts are silent.
         - alert: StockpileDemoBusy
-          expr: max without (pod, instance) (stockpile_demo_busy) == 1
+          expr: max without (pod, instance) (stockpile_demo_busy{namespace="stockpile-demo"}) == 1
           for: 5m
           labels: { severity: warning }
           annotations:
@@ -34,10 +39,10 @@ spec:
               /healthz, and whether claimed shops are at the cap.
         - alert: StockpileDemoPoolNotBuilding
           expr: >-
-            max without (pod, instance) (stockpile_demo_shops{status="READY"}) == 0
+            max without (pod, instance) (stockpile_demo_shops{namespace="stockpile-demo", status="READY"}) == 0
             and on ()
-            max without (pod, instance) (stockpile_demo_shops{status="CLAIMED"})
-            < on () max without (pod, instance) (stockpile_demo_shops_max)
+            max without (pod, instance) (stockpile_demo_shops{namespace="stockpile-demo", status="CLAIMED"})
+            < on () max without (pod, instance) (stockpile_demo_shops_max{namespace="stockpile-demo"})
           for: 10m
           labels: { severity: warning }
           annotations:
@@ -46,8 +51,8 @@ spec:
               building the pool (a stand-in down, or a build that keeps failing).
         - alert: StockpileDemoFull
           expr: >-
-            max without (pod, instance) (stockpile_demo_shops{status="CLAIMED"})
-            >= on () 0.9 * max without (pod, instance) (stockpile_demo_shops_max)
+            max without (pod, instance) (stockpile_demo_shops{namespace="stockpile-demo", status="CLAIMED"})
+            >= on () 0.9 * max without (pod, instance) (stockpile_demo_shops_max{namespace="stockpile-demo"})
           for: 1h
           labels: { severity: warning }
           annotations:
@@ -55,7 +60,7 @@ spec:
               The demo has been at or near its cap of shops for an hour: full of
               visitors, or somebody is collecting shops.
         - alert: StockpileDemoShopNotDeleted
-          expr: max without (pod, instance) (stockpile_demo_oldest_reaping_age_seconds) > 900
+          expr: max without (pod, instance) (stockpile_demo_oldest_reaping_age_seconds{namespace="stockpile-demo"}) > 900
           for: 5m
           labels: { severity: warning }
           annotations:
