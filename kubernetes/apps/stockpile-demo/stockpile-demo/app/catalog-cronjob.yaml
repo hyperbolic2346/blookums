@@ -75,7 +75,7 @@ spec:
           containers:
             - name: snapshot
               # Its own marker, so image automation moves it with the api.
-              image: ghcr.io/nerdbucketinc/stockpile-api:1.0.40 # {"$imagepolicy": "flux-system:stockpile-api-demo"}
+              image: ghcr.io/nerdbucketinc/stockpile-api:1.0.41 # {"$imagepolicy": "flux-system:stockpile-api-demo"}
               # --replace takes out a catalog that is already there (a failed
               # run's partial one, or the last one at a refresh); on an empty
               # database it changes nothing.
