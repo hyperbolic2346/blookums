@@ -84,7 +84,7 @@ spec:
           00-staging-image:
             image: &apiImage
               repository: ghcr.io/nerdbucketinc/stockpile-api
-              tag: main-59654d3-b1472 # {"$imagepolicy": "flux-system:stockpile-api-staging:tag"}
+              tag: main-8cc5d63-b1475 # {"$imagepolicy": "flux-system:stockpile-api-staging:tag"}
             command:
               - sh
               - -c
