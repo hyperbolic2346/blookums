@@ -54,7 +54,7 @@ spec:
             # immich/app/server/helm-release.yaml.
             image:
               repository: ghcr.io/immich-app/immich-server
-              tag: v3.4.2
+              tag: v3.4.3
             command:
               - node
               - /app/frame-photos.mjs
