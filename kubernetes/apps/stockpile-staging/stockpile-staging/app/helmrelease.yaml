@@ -259,7 +259,7 @@ spec:
           main:
             image:
               repository: ghcr.io/nerdbucketinc/stockpile-web
-              tag: main-1549b8f-b1468 # {"$imagepolicy": "flux-system:stockpile-web-staging:tag"}
+              tag: main-33b6a78-b1469 # {"$imagepolicy": "flux-system:stockpile-web-staging:tag"}
             env:
               PUBLIC_API_URL: "https://stockpile-staging.${SECRET_DOMAIN}"
               PORT: "3000"
@@ -373,7 +373,7 @@ spec:
             # Its own marker, so image automation moves it with the web pod.
             image:
               repository: ghcr.io/nerdbucketinc/stockpile-web
-              tag: main-1549b8f-b1468 # {"$imagepolicy": "flux-system:stockpile-web-staging:tag"}
+              tag: main-33b6a78-b1469 # {"$imagepolicy": "flux-system:stockpile-web-staging:tag"}
             command: ["node", "/repo/apps/storefront/build"]
             workingDir: /repo/apps/storefront
             env:
