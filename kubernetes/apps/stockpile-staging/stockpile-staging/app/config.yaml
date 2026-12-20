@@ -23,8 +23,15 @@ data:
   # payment links, and the check of a payment whose return was lost. Both go out
   # only to Authorize.net's sandbox and EasyPost with a test key, the two the
   # guard lets a write reach. Plus GunBroker's listing and order polls, which
-  # only ever reach the fake below. No catalog syncs, no email.
-  STAGING_SCHEDULES: "storefront-checkout,payment-links,gunbroker"
+  # only ever reach the fake below. Plus QuickBooks posts (stockpile#313,
+  # docs/quickbooks.md), whose writes the guard lets reach only Intuit's
+  # SANDBOX company API. No catalog syncs, no email.
+  STAGING_SCHEDULES: "storefront-checkout,payment-links,gunbroker,accounting"
+  # QuickBooks Online on Stockpile's Intuit app's development keys (the
+  # client id and secret are in stockpile-staging-quickbooks-secret): a
+  # sandbox company only. The callback is registered on those keys.
+  QBO_ENVIRONMENT: sandbox
+  QBO_REDIRECT_URI: "https://stockpile-staging.${SECRET_DOMAIN}/api/accounting/oauth/quickbooks/callback"
   # Email to the capture inbox (mailpit in helmrelease.yaml), never a
   # recipient.
   OUTBOUND_MAIL_CAPTURE: "smtp://stockpile-staging-mailpit.stockpile-staging.svc.cluster.local:1025"

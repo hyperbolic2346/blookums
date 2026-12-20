@@ -12,7 +12,9 @@
 # database primary, this release's Redis and Mailpit, (the api) Google's
 # OAuth token endpoint for sign-in, and the sandbox checkouts' Authorize.net
 # sandbox, EasyPost and EasyPost's label bucket (the worker quotes and checks
-# payments; the staff api opens the card page and buys labels). Everything else
+# payments; the staff api opens the card page and buys labels), and QuickBooks'
+# token endpoint and SANDBOX company API (the api connects, the worker posts).
+# Everything else
 # on the internet is refused here, on top of the app's own guard
 # (OUTBOUND_MODE=readonly), which still refuses Authorize.net's production host
 # and a production EasyPost key: if the guard ever let a write through, it would
@@ -109,6 +111,17 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
+    # QuickBooks Online on the development keys (stockpile docs/quickbooks.md):
+    # Intuit's token endpoint (connect, renew) and the SANDBOX company API only,
+    # the hosts the guard lets these calls reach. Production's company API
+    # (quickbooks.api.intuit.com) has no rule here.
+    - toFQDNs:
+        - matchName: oauth.platform.intuit.com
+        - matchName: sandbox-quickbooks.api.intuit.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
 apiVersion: cilium.io/v2
@@ -201,6 +214,17 @@ spec:
         - matchName: easypost-files.s3.amazonaws.com
         - matchPattern: easypost-files.s3.*.amazonaws.com
         - matchPattern: easypost-files.s3-*.amazonaws.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # QuickBooks Online on the development keys (stockpile docs/quickbooks.md):
+    # Intuit's token endpoint (connect, renew) and the SANDBOX company API only,
+    # the hosts the guard lets these calls reach. Production's company API
+    # (quickbooks.api.intuit.com) has no rule here.
+    - toFQDNs:
+        - matchName: oauth.platform.intuit.com
+        - matchName: sandbox-quickbooks.api.intuit.com
       toPorts:
         - ports:
             - port: "443"

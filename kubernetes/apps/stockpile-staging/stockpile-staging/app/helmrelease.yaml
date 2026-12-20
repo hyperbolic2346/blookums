@@ -164,7 +164,17 @@ spec:
               AUTH_POST_LOGIN_REDIRECT: "/"
               DEFAULT_TENANT: "bat-cave-ballistics"
               SUPER_ADMIN_EMAILS: "mike@batcaveballistics.com"
-            envFrom: *envFrom
+            envFrom: &envFromQbo
+              - configMapRef:
+                  name: stockpile-staging-env
+              - secretRef:
+                  name: stockpile-staging-secret
+              # Stockpile's Intuit DEVELOPMENT keys (stockpile docs/quickbooks.md),
+              # api and worker only. Optional: without them QuickBooks is
+              # offered nowhere and nothing else changes.
+              - secretRef:
+                  name: stockpile-staging-quickbooks-secret
+                  optional: true
             probes:
               liveness: &apiProbe
                 enabled: true
@@ -218,7 +228,8 @@ spec:
               # address (stockpile apiPublicBase). Unset, a link would point at
               # localhost.
               AUTH_CALLBACK_URL: "https://stockpile-staging.${SECRET_DOMAIN}/api/auth/google/callback"
-            envFrom: *envFrom
+            # The worker renews QuickBooks tokens and sends the posts.
+            envFrom: *envFromQbo
             probes:
               liveness:
                 enabled: true
