@@ -25,8 +25,11 @@
 # `start` always brings it back (refresh.sh explains), unless the settings
 # no longer say readonly.
 #
-# Shipped suspended; nightly since the first copy was run by hand. To pause
-# it, set suspend: true here (a PR).
+# PAUSED: a refresh replaces the whole database, and with it staging's QuickBooks
+# sandbox connection and test data. The scrub also fails today: its last check
+# refuses the public contact emails in some distributor descriptions
+# (VendorOffer.details). Fix that in Stockpile first, then set suspend: false
+# here (a PR) to make it nightly again.
 #
 # Run it now:
 #   kubectl -n stockpile-staging create job --from=cronjob/stockpile-staging-refresh refresh-now
@@ -42,7 +45,7 @@ spec:
   # production's 00/06/12/18 UTC catalog syncs and the 05:10 drop-ship sweep.
   # The dump reads a replica, never the primary.
   schedule: "40 3 * * *"
-  suspend: false
+  suspend: true
   timeZone: America/New_York
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 2
