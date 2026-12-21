@@ -327,7 +327,7 @@ spec:
               repository: ghcr.io/nerdbucketinc/stockpile-simulated-services
               # A placeholder until the first release after the cluster build
               # learned this image (ci/dispatcher config.json).
-              tag: 1.0.43 # {"$imagepolicy": "flux-system:stockpile-simulated-services-demo:tag"}
+              tag: 1.0.44 # {"$imagepolicy": "flux-system:stockpile-simulated-services-demo:tag"}
             env:
               SIM_ADMIN_TOKEN:
                 valueFrom:
