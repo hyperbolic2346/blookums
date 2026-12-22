@@ -21,7 +21,9 @@ spec:
   wait: true
   interval: 30m
   retryInterval: 1m
-  timeout: 5m
+  # Readiness stays false until Ark is actually serving. Allow the SteamCMD
+  # boot update and map load to finish instead of failing the Kustomization.
+  timeout: 40m
   postBuild:
     substituteFrom:
       - name: cluster-secrets
