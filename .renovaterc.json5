@@ -155,6 +155,16 @@
       automerge: false,
     },
     {
+      description: "Actions Runner Controller Group (manual merge): controller and scale set charts must stay on the same version",
+      groupName: "actions-runner-controller",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["/actions-runner-controller-charts/"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+      automerge: false,
+    },
+    {
       description: "CNPG Postgres images roll the database cluster: never automerge (a major needs a planned upgrade)",
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/cloudnative-pg/postgresql"],

@@ -1,0 +1,128 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+# Runner scale set for the NerdbucketInc organization. Workflows in its
+# repositories select it with `runs-on: blookums`.
+#
+# It registers in the organization's Default runner group, which GitHub
+# offers to private repositories only. Leave "Allow public repositories" off
+# on that group: a public repository would let anyone who can open a pull
+# request run code on these pods.
+#
+# Runner pods are ephemeral: one pod per job, created when a job is queued
+# and deleted when it ends, none while idle (minRunners 0). What stays
+# running is the controller and one listener pod in actions-runner-system.
+#
+# A job gets a plain Ubuntu container as the non-root `runner` user: bash,
+# curl, git, jq, unzip, tar, python3 and the coreutils are in the image;
+# Docker and `sudo` are not available (namespace.yaml), so no `container:`,
+# `services:` or Docker-based actions.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &name blookums
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: gha-runner-scale-set
+  # The release holds the AutoscalingRunnerSet, a Role and RoleBinding for
+  # the controller, and a ServiceAccount: nothing to wait for. Not waiting
+  # also keeps the release from failing while the scale set is still
+  # unregistered (externalsecret.yaml).
+  install:
+    disableWait: true
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    disableWait: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  values:
+    githubConfigUrl: https://github.com/NerdbucketInc
+    githubConfigSecret: actions-runner-github-app
+    runnerScaleSetName: *name
+    minRunners: 0
+    maxRunners: 2
+    controllerServiceAccount:
+      name: actions-runner-controller
+      namespace: actions-runner-system
+    # The listener pod (actions-runner-system) runs all the time.
+    listenerTemplate:
+      spec:
+        affinity:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+                - matchExpressions:
+                    # asok: failing disk
+                    - key: kubernetes.io/hostname
+                      operator: NotIn
+                      values: ["asok"]
+        containers:
+          - name: listener
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 256Mi
+    template:
+      spec:
+        # The chart gives runner pods a ServiceAccount with no permissions;
+        # its token is not mounted either, and the Kubernetes API is not
+        # reachable (networkpolicy.yaml).
+        automountServiceAccountToken: false
+        enableServiceLinks: false
+        priorityClassName: actions-runner
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          fsGroup: 1001
+          seccompProfile:
+            type: RuntimeDefault
+        affinity:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+                - matchExpressions:
+                    - key: node-role.kubernetes.io/control-plane
+                      operator: DoesNotExist
+                    # asok: failing disk. wally: limited image storage (the
+                    # runner image is about 1.8 GB unpacked).
+                    - key: kubernetes.io/hostname
+                      operator: NotIn
+                      values: ["asok", "wally"]
+        containers:
+          - name: runner
+            # Keep this current (Renovate proposes the bumps): GitHub expects
+            # a runner to be within about 30 days of the latest release, and
+            # an older one must first update itself when a job arrives.
+            image: ghcr.io/actions/actions-runner:2.339.1@sha256:c42d2486c3e48af611257202bf1616cceaa916d5b56d5a1c84a5a138d206e84f
+            command: ["/home/runner/run.sh"]
+            # Small requests, since a runner exists only while its job runs
+            # and the workers have little requestable CPU left; the limits
+            # are what a job may use.
+            resources:
+              requests:
+                cpu: 250m
+                memory: 1Gi
+                ephemeral-storage: 2Gi
+              limits:
+                cpu: "2"
+                memory: 4Gi
+                ephemeral-storage: 12Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
+            volumeMounts:
+              - name: work
+                mountPath: /home/runner/_work
+        volumes:
+          # Checkout and job scratch space. Discarded with the pod.
+          - name: work
+            emptyDir:
+              sizeLimit: 8Gi

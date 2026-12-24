@@ -1,0 +1,13 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+# Runner pods of the GitHub Actions runner scale set. This namespace does
+# not include the common component: nothing here uses Flux substitution, and
+# the shared cluster secrets do not belong next to pods that run workflow
+# code.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: actions-runners
+
+resources:
+  - ./namespace.yaml
+  - ./runners/ks.yaml

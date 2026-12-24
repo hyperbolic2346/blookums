@@ -1,0 +1,14 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+# GitHub Actions Runner Controller: the controller and the listener pod of
+# each runner scale set. The runner pods live in actions-runners.
+#
+# This namespace does not include the common component: nothing here uses
+# Flux substitution, so the shared cluster secrets are not copied into it.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: actions-runner-system
+
+resources:
+  - ./namespace.yaml
+  - ./actions-runner-controller/ks.yaml
