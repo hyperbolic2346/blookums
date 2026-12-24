@@ -102,3 +102,12 @@ spec:
         existingClaim: immich-nfs
         globalMounts:
           - path: /usr/src/app/upload
+      # Immich v4 starts using /cache for data it can download again (reverse
+      # geocoding first) and asks for fast local storage. The server is not
+      # root, so it cannot create the directory itself. An emptyDir rather than
+      # a volume claim: a ReadWriteOnce claim would block the rolling update,
+      # because the spread rule puts the new pod on another node.
+      cache:
+        type: emptyDir
+        globalMounts:
+          - path: /cache
