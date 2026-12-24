@@ -49,19 +49,13 @@ spec:
           failedJobsHistory: 5
         containers:
           main:
-            # Not the Immich server itself: this image has Node and a sharp build
-            # that can read iPhone HEIC photos. Keep the tag the same as
-            # immich/app/server/helm-release.yaml.
+            # Settings: https://github.com/hyperbolic2346/immich-frame-tv#settings
             image:
-              repository: ghcr.io/immich-app/immich-server
-              tag: v3.4.2
-            command:
-              - node
-              - /app/frame-photos.mjs
-              - run
+              repository: ghcr.io/hyperbolic2346/immich-frame-tv
+              tag: 1.0.0@sha256:71b208c4470874ac2f133e9a0e73d498401b6b8f921e447e7f8fe88e888fd874
             env:
               TZ: America/New_York
-              STATE_DIR: /state
+              IMMICH_URL: http://immich-server.media.svc.cluster.local:2283
               # Comma-separated name=address pairs. Each TV also needs a UniFi NAT
               # rule: Frame TVs refuse connections from other subnets.
               TVS: office=10.0.1.74,livingroom=10.0.1.116
@@ -83,12 +77,6 @@ spec:
                 memory: 2Gi
 
     persistence:
-      scripts:
-        type: configMap
-        name: frame-photos-scripts
-        globalMounts:
-          - path: /app
-            readOnly: true
       state:
         existingClaim: frame-photos
         globalMounts:
