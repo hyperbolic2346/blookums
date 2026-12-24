@@ -7,6 +7,9 @@ metadata:
   namespace: gaming
 spec:
   interval: 30m
+  # SteamCMD UPDATE_ON_BOOT plus map load can take well over the default 5m
+  # Helm wait. Keep this above the 30m startupProbe window.
+  timeout: 35m
   chartRef:
     kind: OCIRepository
     name: ark-sa
@@ -43,6 +46,45 @@ spec:
               ADMIN_PASSWORD: "${SECRET_ARK_ADMIN_PW}"
               SERVER_PASSWORD: "${SECRET_ARK_SERVER_PW}"
               MOD_LIST: "928597,929420,953154,929299,927090"
+            # supervisord stays up when ark-sa-updater fails (SteamCMD exit 8)
+            # and never starts ark-sa-server, so probes must check the game
+            # itself. Kubernetes cannot probe the UDP game/query ports.
+            # RCON is TCP 27020 and only accepts connections after the map loads.
+            # pgrep pattern uses [A] so the probe process does not match itself.
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: &arkSaProbe
+                      - /bin/bash
+                      - -ec
+                      - |
+                        supervisorctl status ark-sa-server | grep -q RUNNING
+                        pgrep -f '[A]rkAscendedServer.exe' >/dev/null
+                        python3 -c 'import socket; socket.create_connection(("127.0.0.1", 27020), 2).close()'
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 180
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: *arkSaProbe
+                  periodSeconds: 15
+                  timeoutSeconds: 5
+                  failureThreshold: 6
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: *arkSaProbe
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 3
             resources:
               requests:
                 cpu: 4000m
