@@ -1,0 +1,15 @@
+---
+# Only the runner scale set deploys here. Its pods run workflow code from
+# the organization's repositories, so the namespace enforces the restricted
+# Pod Security level: no root, no privilege escalation, no host access, and
+# so no Docker-in-Docker. (A job that needs `docker` or `sudo` does not fit
+# these runners.)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: actions-runners
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted

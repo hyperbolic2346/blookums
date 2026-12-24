@@ -1,0 +1,67 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+# GitHub Actions Runner Controller (runner scale set mode). Runs the
+# controller and, in this namespace, one listener pod per scale set; the
+# listener long-polls GitHub for jobs, so no webhook or ingress is involved.
+# The runner pods themselves live in the actions-runners namespace.
+#
+# Separate from the image builds in the ci namespace (ci/dispatcher), which
+# do not use GitHub Actions.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &name actions-runner-controller
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: gha-runner-scale-set-controller
+  install:
+    crds: CreateReplace
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    crds: CreateReplace
+    remediation:
+      strategy: rollback
+      retries: 3
+  values:
+    # Fixes the controller service account name to "actions-runner-controller";
+    # the scale set release references it by name.
+    fullnameOverride: *name
+    flags:
+      logLevel: info
+      logFormat: json
+      # The controller acts only in actions-runners and in this namespace:
+      # the chart then gives it Roles in those two namespaces instead of a
+      # ClusterRole over pods, secrets and RBAC in every namespace.
+      watchSingleNamespace: actions-runners
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 65532
+      runAsGroup: 65532
+      seccompProfile:
+        type: RuntimeDefault
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop: ["ALL"]
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: node-role.kubernetes.io/control-plane
+                  operator: DoesNotExist
+                # asok: failing disk
+                - key: kubernetes.io/hostname
+                  operator: NotIn
+                  values: ["asok"]

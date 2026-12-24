@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/ocirepository-source-v1.json
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: gha-runner-scale-set-controller
+spec:
+  interval: 15m
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+  ref:
+    # Keep in step with the gha-runner-scale-set chart in
+    # kubernetes/apps/actions-runners/runners/app/ocirepository.yaml: a scale
+    # set whose version differs from the controller's is deleted by the
+    # controller. Renovate groups the two (.renovaterc.json5).
+    tag: 0.15.1
+  url: oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set-controller
