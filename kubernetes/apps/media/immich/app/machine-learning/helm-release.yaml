@@ -48,7 +48,7 @@ spec:
           main:
             image:
               repository: ghcr.io/immich-app/immich-machine-learning
-              tag: v3.4.2
+              tag: v4.0.1
             env:
               # Immich v4 changes this default from main to v2, which downloads
               # new model exports. Nothing says the embeddings already in the
