@@ -45,7 +45,7 @@ spec:
               PGID: "1000"
               ADMIN_PASSWORD: "${SECRET_ARK_ADMIN_PW}"
               SERVER_PASSWORD: "${SECRET_ARK_SERVER_PW}"
-              MOD_LIST: "928597,929420,953154,929299,927090"
+              MOD_LIST: "928597,929420,953154,929299,927090,1061970"
             # supervisord stays up when ark-sa-updater fails (SteamCMD exit 8)
             # and never starts ark-sa-server, so probes must check the game
             # itself. Kubernetes cannot probe the UDP game/query ports.
