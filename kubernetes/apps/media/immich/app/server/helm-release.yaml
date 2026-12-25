@@ -102,3 +102,14 @@ spec:
         existingClaim: immich-nfs
         globalMounts:
           - path: /usr/src/app/upload
+      # Immich v4's install docs add a /cache mount on fast local storage for
+      # downloaded data. The v4.0.1 server does not read or write it yet; it is
+      # there for later releases. The server is not root, so it could not
+      # create the directory itself once one does. An emptyDir rather than a
+      # volume claim: a ReadWriteOnce claim would block the rolling update,
+      # because the spread rule puts the new pod on another node. The docs say
+      # the data should persist, so revisit this when a release starts using it.
+      cache:
+        type: emptyDir
+        globalMounts:
+          - path: /cache

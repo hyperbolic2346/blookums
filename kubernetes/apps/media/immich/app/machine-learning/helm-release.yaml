@@ -49,6 +49,12 @@ spec:
             image:
               repository: ghcr.io/immich-app/immich-machine-learning
               tag: v3.4.2
+            env:
+              # Immich v4 changes this default from main to v2, which downloads
+              # new model exports. Nothing says the embeddings already in the
+              # database match them, so stay on the current models through the
+              # v4 upgrade and move to v2 as a step of its own.
+              MACHINE_LEARNING_MODEL_REVISION: main
             # Machine learning reads no database settings, so it gets no
             # database credentials.
             envFrom:
