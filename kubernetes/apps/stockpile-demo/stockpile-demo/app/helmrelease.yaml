@@ -85,7 +85,7 @@ spec:
               repository: ghcr.io/nerdbucketinc/stockpile-api
               # A placeholder until the first release that carries the demo is
               # tagged: image automation writes the real one.
-              tag: 1.0.47 # {"$imagepolicy": "flux-system:stockpile-api-demo:tag"}
+              tag: 1.0.49 # {"$imagepolicy": "flux-system:stockpile-api-demo:tag"}
             command:
               - sh
               - -c
