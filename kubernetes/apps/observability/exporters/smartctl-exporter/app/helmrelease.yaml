@@ -26,5 +26,12 @@ spec:
       tag: v0.14.0
     serviceMonitor:
       enabled: true
+      # Without this the only thing that says which machine a drive is in is
+      # the exporter's pod name and pod IP, and both change when the pod is
+      # recreated. The node label lets an alert name the machine and lets a
+      # silence target one machine's drive.
+      relabelings:
+        - sourceLabels: [__meta_kubernetes_pod_node_name]
+          targetLabel: node
     prometheusRules:
       enabled: true
