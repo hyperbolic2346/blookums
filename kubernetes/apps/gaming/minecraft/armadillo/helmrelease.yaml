@@ -142,7 +142,7 @@ spec:
 
       modUrls:
        # renovate: datasource=github-tags depName=webbukkit/dynmap
-       - https://dynmap.us/builds/dynmap/Dynmap-3.8-spigot.jar
+       - https://dynmap.us/builds/dynmap/Dynmap-3.10.0-rc1-spigot.jar
 
       rcon:
         # If you enable this, make SURE to change your password below.
