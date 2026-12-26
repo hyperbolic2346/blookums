@@ -52,7 +52,7 @@ spec:
             # Settings: https://github.com/hyperbolic2346/immich-frame-tv#settings
             image:
               repository: ghcr.io/hyperbolic2346/immich-frame-tv
-              tag: 1.0.0@sha256:71b208c4470874ac2f133e9a0e73d498401b6b8f921e447e7f8fe88e888fd874
+              tag: 1.1.0@sha256:d7b90bb0ecc3f359b9f01f7303f64e70ab326d4d64fae19a7dcf775c24341378
             env:
               TZ: America/New_York
               IMMICH_URL: http://immich-server.media.svc.cluster.local:2283
