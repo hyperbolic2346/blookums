@@ -1,4 +1,7 @@
-# renovate: datasource=docker depName=ghcr.io/siderolabs/installer
-talosVersion: v1.13.13
+# Talos 1.14 stopped publishing ghcr.io/siderolabs/installer, so the releases
+# are tracked on GitHub instead. Nodes install from the Image Factory URLs in
+# talconfig.yaml.
+# renovate: datasource=github-releases depName=siderolabs/talos
+talosVersion: v1.14.9
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
-kubernetesVersion: v1.36.5
+kubernetesVersion: v1.36.8
