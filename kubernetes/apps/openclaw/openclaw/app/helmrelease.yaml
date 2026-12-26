@@ -68,6 +68,35 @@ spec:
                 capabilities:
                   drop:
                     - ALL
+            # OpenClaw 2026.12 refuses to start when a temp or state directory
+            # has a parent that group or others can write to without the
+            # sticky bit. fsGroup leaves both volumes like that: the emptyDir
+            # root is root-owned mode 2777, and the claim's root is mode 2770.
+            # This user cannot chmod the emptyDir root, so it makes a sticky
+            # child that the containers mount at /tmp (the layout in OpenClaw's
+            # Kubernetes install docs), and it adds the sticky bit to the
+            # claim's root, which it owns.
+            init-permissions:
+              image:
+                repository: docker.io/alpine/k8s
+                tag: 1.37.3
+              command:
+                - sh
+                - -c
+                - |
+                  set -eu
+                  mkdir -p /tmp-volume/gateway-tmp
+                  chmod 1777 /tmp-volume/gateway-tmp
+                  chmod +t /home/node/.openclaw
+              securityContext:
+                runAsUser: 1000
+                runAsGroup: 1000
+                runAsNonRoot: true
+                readOnlyRootFilesystem: true
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
           containers:
             main:
               image:
@@ -102,6 +131,22 @@ spec:
                 - path: /home/node/.openclaw
               init-flux-cli:
                 - path: /home/node/.openclaw
+              init-permissions:
+                - path: /home/node/.openclaw
+        # The long-running containers get the sticky child that
+        # init-permissions prepares, not the emptyDir root. The chart's own
+        # init containers keep the root at /tmp (chart default).
+        tmp:
+          advancedMounts:
+            main:
+              init-permissions:
+                - path: /tmp-volume
+              main:
+                - path: /tmp
+                  subPath: gateway-tmp
+              chromium:
+                - path: /tmp
+                  subPath: gateway-tmp
 
       serviceAccount:
         openclaw: {}
