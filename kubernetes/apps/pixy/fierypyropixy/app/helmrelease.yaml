@@ -23,22 +23,52 @@ spec:
     controllers:
       main:
         initContainers:
-          init-db:
-            image:
+          01-init-db:
+            image: &pginit
               repository: ghcr.io/home-operations/postgres-init
               tag: 18.7@sha256:6d4cfa4b8d343eb6fa0de8dd9ec416a2007f346bb631fc8e246e1f39eee6c4aa
             envFrom:
               - secretRef:
                   name: fierypyropixy-db-init
+            env:
+              INIT_POSTGRES_PASS: &dbPass
+                valueFrom:
+                  secretKeyRef:
+                    name: fierypyropixy-db
+                    key: DB_PASSWORD
+          # The tables were seeded as the shared app role: hand them to pixy (the serial
+          # sequences follow their tables). A no-op once done.
+          02-own-tables:
+            image: *pginit
+            command:
+              - psql
+              - --no-psqlrc
+              - --set=ON_ERROR_STOP=1
+              - --single-transaction
+              - --dbname=fierypyropixy
+              - --command=ALTER TABLE IF EXISTS public.images OWNER TO pixy
+              - --command=ALTER TABLE IF EXISTS public.tags OWNER TO pixy
+              - --command=ALTER TABLE IF EXISTS public.users OWNER TO pixy
+            env:
+              PGHOST:
+                valueFrom:
+                  secretKeyRef: {name: fierypyropixy-db-init, key: INIT_POSTGRES_HOST}
+              PGUSER:
+                valueFrom:
+                  secretKeyRef: {name: fierypyropixy-db-init, key: INIT_POSTGRES_SUPER_USER}
+              PGPASSWORD:
+                valueFrom:
+                  secretKeyRef: {name: fierypyropixy-db-init, key: INIT_POSTGRES_SUPER_PASS}
 
         containers:
           main:
             image:
               repository: ghcr.io/hyperbolic2346/fierypyropixy
-              tag: sha-293ac44
+              tag: sha-84cdfed
             env:
               UMAMI_WEBSITE_ID: "98c07e44-963d-49e8-b1bf-4da57deafb2a"
               UMAMI_DOMAIN: "${SECRET_DOMAIN}"
+              POSTGRES_PASS: *dbPass
             envFrom:
               - secretRef:
                   name: fierypyropixy-secret
