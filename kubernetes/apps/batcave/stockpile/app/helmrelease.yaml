@@ -67,6 +67,24 @@ spec:
             env:
               SUPER_ADMIN_EMAILS: "mike@batcaveballistics.com"
             envFrom: *envFrom
+          # 4) the online store's restricted role (storefront_public): its
+          # grants, after every migration (stockpile docs/storefront.md
+          # "Database grants"; they grow with features). As the tables' owner,
+          # so --no-role-settings: the role's statement_timeout is on its own
+          # DATABASE_URL (batcave/stockpile-store). The migration rehearsal
+          # runs the same step.
+          # A failure here never holds up the staff api: it is logged, and the
+          # public api (its own release) then fails readiness and takes no
+          # traffic until the next start applies the grants.
+          04-storefront-role:
+            image: *apiImage
+            command:
+              - sh
+              - -c
+              - >-
+                node dist/tools/apply-storefront-role.js --role storefront_public --database stockpile --no-role-settings
+                || echo 'WARNING: the online store role (storefront_public) was not updated; the public api will not be ready until it is.' >&2
+            envFrom: *envFrom
         containers:
           main:
             image: *apiImage

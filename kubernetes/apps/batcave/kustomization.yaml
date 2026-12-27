@@ -10,4 +10,5 @@ components:
 resources:
   - ./quartermaster/ks.yaml
   - ./stockpile/ks.yaml
+  - ./stockpile-store/ks.yaml
   - ./sutler/ks.yaml

@@ -112,6 +112,29 @@ spec:
   retryInterval: 1m
   timeout: 5m
 ---
+# The password of production's online store role (stockpile-public/), apart
+# from the cluster as staging's are: a missing 1Password field never holds up
+# cloudnative-pg-cluster.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: cloudnative-pg-stockpile-public
+  namespace: databases
+spec:
+  dependsOn:
+    - name: external-secrets-stores
+      namespace: kube-system
+  path: ./kubernetes/apps/databases/cloudnative-pg/stockpile-public
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  wait: false
+  interval: 30m
+  retryInterval: 1m
+  timeout: 5m
+---
 # The Stockpile demo's role password and database (stockpile-demo/), apart from
 # the cluster as staging's are: a missing 1Password item never holds up
 # cloudnative-pg-cluster.

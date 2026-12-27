@@ -83,6 +83,11 @@ spec:
       # this cluster's databases).
       - host stockpile_staging stockpile_staging_public 10.42.0.0/16 scram-sha-256
       - host all stockpile_staging_public all reject
+      # Production's online store's public api (batcave/stockpile-store, role
+      # below): the stockpile database only, from pods; refused everywhere
+      # else. Same shape as staging's.
+      - host stockpile storefront_public 10.42.0.0/16 scram-sha-256
+      - host all storefront_public all reject
       # The Stockpile demo (apps/stockpile-demo, role below): its own database
       # only, from pods. Never production's stockpile, never staging's.
       - host stockpile_demo stockpile_demo 10.42.0.0/16 scram-sha-256
@@ -160,6 +165,21 @@ spec:
         connectionLimit: 8
         passwordSecret:
           name: stockpile-staging-public-db
+      # Production's online store's public api (batcave/stockpile-store,
+      # stockpile docs/storefront.md "Database grants"). Only the columns
+      # stockpile's applier grants it in the stockpile database, on every staff
+      # api start (batcave/stockpile, 04-storefront-role). No memberships, and
+      # readiness refuses the pod if it ever gets one. Password: the 1Password
+      # item "stockpile" (PUBLIC_POSTGRES_PASS), through the ExternalSecret in
+      # ../stockpile-public. The name is the one the migration rehearsal uses.
+      - name: storefront_public
+        ensure: present
+        comment: Stockpile online store, restricted (batcave namespace)
+        login: true
+        inherit: false
+        connectionLimit: 8
+        passwordSecret:
+          name: stockpile-public-db
       # The Stockpile demo (apps/stockpile-demo, stockpile#1130): the demo's
       # api, worker, migrations and catalog snapshot. Password: 1Password item
       # "stockpile-demo", through the ExternalSecret in ../stockpile-demo. Its
