@@ -9,6 +9,7 @@ resources:
   - ./certificate-joltwagon.yaml
   - ./certificate-maison-flacon.yaml
   - ./certificate-nerdbucket.yaml
+  - ./certificate-onstockpile.yaml
   - ./external.yaml
   - ./https-redirect.yaml
   - ./internal.yaml

@@ -113,3 +113,13 @@ spec:
       providerSpecific:
         - name: external-dns.kubernetes.io/cloudflare-proxied
           value: "true"
+    # Stockpile shops' built-in website addresses: every <name>.onstockpile.com
+    # (stockpile#1375, #1378). One record for all shops. Cloudflare's free
+    # certificate covers this one level only (never <name>.staging.…). The bare
+    # onstockpile.com has no record: nothing is served there.
+    - dnsName: "*.onstockpile.com"
+      recordType: CNAME
+      targets: ["9eb7347a-a83a-43d4-bf3c-142eff3f177e.cfargotunnel.com"]
+      providerSpecific:
+        - name: external-dns.kubernetes.io/cloudflare-proxied
+          value: "true"
