@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/cert-manager.io/certificate_v1.json
+#
+# Stockpile shops' built-in website addresses, <name>.<the shops' domain>
+# (stockpile#1375, #1378). The gateway's own certificate for the wildcard; the
+# one a shopper sees is Cloudflare's. A wildcard needs the DNS challenge, so
+# cert-manager's Cloudflare token must be allowed on that zone.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: "${SECRET_DOMAIN_STOCKPILE_SHOPS/./-}-production"
+spec:
+  secretName: "${SECRET_DOMAIN_STOCKPILE_SHOPS/./-}-production-tls"
+  issuerRef:
+    name: letsencrypt-production
+    kind: ClusterIssuer
+  commonName: "${SECRET_DOMAIN_STOCKPILE_SHOPS}"
+  dnsNames: ["${SECRET_DOMAIN_STOCKPILE_SHOPS}", "*.${SECRET_DOMAIN_STOCKPILE_SHOPS}"]

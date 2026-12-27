@@ -52,7 +52,11 @@ spec:
     sources: ["crd", "gateway-httproute"]
     txtPrefix: k8s.
     txtOwnerId: default
-    domainFilters: ["${SECRET_DOMAIN}", "${SECRET_DOMAIN_GALLERY}", "${SECRET_DOMAIN_BLOG}", "${SECRET_DOMAIN_STORE}", "${SECRET_DOMAIN_ARCHIVE}", "${SECRET_DOMAIN_NERDBUCKET}", "${SECRET_DOMAIN_QM}", "${SECRET_DOMAIN_STATIC}"]
+    # SECRET_DOMAIN_STOCKPILE_SHOPS: Stockpile shops' built-in website
+    # addresses. SECRET_DOMAIN_STOCKPILE: Stockpile's own names; no record yet.
+    # The token (cloudflare-dns-secret) lists its zones by name, so a new
+    # domain is added there too.
+    domainFilters: ["${SECRET_DOMAIN}", "${SECRET_DOMAIN_GALLERY}", "${SECRET_DOMAIN_BLOG}", "${SECRET_DOMAIN_STORE}", "${SECRET_DOMAIN_ARCHIVE}", "${SECRET_DOMAIN_NERDBUCKET}", "${SECRET_DOMAIN_QM}", "${SECRET_DOMAIN_STATIC}", "${SECRET_DOMAIN_STOCKPILE_SHOPS}", "${SECRET_DOMAIN_STOCKPILE}"]
     serviceMonitor:
       enabled: true
     podAnnotations:

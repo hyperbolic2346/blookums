@@ -72,6 +72,26 @@ spec:
         certificateRefs:
           - kind: Secret
             name: maison-flacon-com-production-tls
+    # Stockpile shops' built-in website addresses, <name>.<the shops' domain>
+    # (SECRET_DOMAIN_STOCKPILE_SHOPS; stockpile#1375, #1378). No route attaches yet: production runs no
+    # storefront, so every name here gets the gateway's 404 until it does. The
+    # route that will attach lists no hostnames (the storefront finds the shop
+    # by Host), so only Stockpile's namespace may attach one: a hostless route
+    # from anywhere else would answer for every shop's name.
+    - name: https-stockpile-shops
+      protocol: HTTPS
+      port: 443
+      hostname: "*.${SECRET_DOMAIN_STOCKPILE_SHOPS}"
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: batcave
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: ${SECRET_DOMAIN_STOCKPILE_SHOPS/./-}-production-tls
     # Only subdomains (quartermaster., qm.) live here; the apex and www are the
     # business website, hosted elsewhere and DNS-only in Cloudflare.
     - name: https-qm
