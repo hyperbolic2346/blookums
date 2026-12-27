@@ -26,7 +26,10 @@ spec:
           main:
             image:
               repository: docker.io/library/wordpress
-              tag: 7-apache
+              # Exact version on purpose. WordPress core lives in the image, not on the
+              # volume, so every restart begins at the image's version. With a floating
+              # tag a node's stale cached copy brought back 7.0 (CVE-2026-63030).
+              tag: 7.1.5-php8.4-apache@sha256:7aa67f566e296026d1c318fd052d8d32dca54382cf834a8083c147a5ecc53f23
             envFrom:
               - secretRef:
                   name: pixyblog-secret
@@ -85,6 +88,21 @@ spec:
                     echo '<script defer src="https://umami.${SECRET_DOMAIN}/script.js" data-website-id="' . esc_attr($id) . '"></script>';
                 }
             });
+          # The batch endpoint is for the logged-in block editor only (CVE-2026-63030).
+          block-anonymous-batch.php: |
+            <?php
+            add_filter('rest_pre_dispatch', function($result, $server, $request) {
+                if (preg_match('@^/batch/v1/?$@i', $request->get_route()) && !is_user_logged_in()) {
+                    return new WP_Error('rest_forbidden', 'Login required.', ['status' => 401]);
+                }
+                return $result;
+            }, 0, 3);
+          # XML-RPC only served password guessing. This also stops the mobile app if it
+          # falls back to XML-RPC.
+          block-xmlrpc.conf: |
+            <Files "xmlrpc.php">
+              Require all denied
+            </Files>
 
     persistence:
       data:
@@ -97,6 +115,12 @@ spec:
         globalMounts:
           - path: /var/www/html/wp-content/mu-plugins/umami-tracking.php
             subPath: umami-tracking.php
+            readOnly: true
+          - path: /var/www/html/wp-content/mu-plugins/block-anonymous-batch.php
+            subPath: block-anonymous-batch.php
+            readOnly: true
+          - path: /etc/apache2/conf-enabled/block-xmlrpc.conf
+            subPath: block-xmlrpc.conf
             readOnly: true
 
     route:
