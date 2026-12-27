@@ -29,7 +29,7 @@ spec:
               # Exact version on purpose. WordPress core lives in the image, not on the
               # volume, so every restart begins at the image's version. With a floating
               # tag a node's stale cached copy brought back 7.0 (CVE-2026-63030).
-              tag: 7.1.5-php8.4-apache@sha256:7aa67f566e296026d1c318fd052d8d32dca54382cf834a8083c147a5ecc53f23
+              tag: 7.2.0-php8.4-apache@sha256:0e2cddfaa14243973d6954a01d82f73e6c493cb350b4458a1a9230694118b311
             envFrom:
               - secretRef:
                   name: pixyblog-secret
