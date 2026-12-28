@@ -1,4 +1,3 @@
----
 # A static site: files behind nginx, built outside this repository. No database,
 # login or stored data.
 apiVersion: helm.toolkit.fluxcd.io/v2
@@ -31,7 +30,6 @@ spec:
         runAsUser: 101
         runAsGroup: 101
         seccompProfile: {type: RuntimeDefault}
-
     controllers:
       main:
         strategy: RollingUpdate
@@ -39,7 +37,7 @@ spec:
           main:
             image:
               repository: "${SECRET_STATIC_IMAGE}"
-              tag: main-93d14c9-b1 # {"$imagepolicy": "flux-system:static-site:tag"}
+              tag: main-2443a39-b2 # {"$imagepolicy": "flux-system:static-site:tag"}
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -64,21 +62,18 @@ spec:
                 memory: 32Mi
               limits:
                 memory: 128Mi
-
     service:
       main:
         controller: main
         ports:
           http:
             port: 8080
-
     persistence:
       # nginx writes its pid and temporary files here.
       tmp:
         type: emptyDir
         globalMounts:
           - path: /tmp
-
     route:
       main:
         # www answers with a redirect to the bare domain (nginx.conf in the image).
