@@ -72,4 +72,12 @@ ingress:
     service: *svc-external
     originRequest:
       originServerName: "qm.${SECRET_DOMAIN_QM}"
+  - hostname: "thebrideworeblue.com"
+    service: *svc-external
+    originRequest:
+      originServerName: "thebrideworeblue.com"
+  - hostname: "www.thebrideworeblue.com"
+    service: *svc-external
+    originRequest:
+      originServerName: "www.thebrideworeblue.com"
   - service: http_status:404
