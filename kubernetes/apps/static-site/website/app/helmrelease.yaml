@@ -37,7 +37,7 @@ spec:
           main:
             image:
               repository: "${SECRET_STATIC_IMAGE}"
-              tag: main-eb9d278-b8 # {"$imagepolicy": "flux-system:static-site:tag"}
+              tag: main-793d87e-b9 # {"$imagepolicy": "flux-system:static-site:tag"}
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
