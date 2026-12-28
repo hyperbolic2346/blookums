@@ -57,7 +57,7 @@ spec:
         type: LoadBalancer
         externalTrafficPolicy: Cluster
         # Public AT&T static IP from pool-public (BGP-advertised, no port
-        # forward needed). Reachable at prohacker.burntsheep.com:2456 via the
+        # forward needed). Reachable at prohacker.${SECRET_DOMAIN}:2456 via the
         # DNSEndpoint in this directory.
         labels:
           io.cilium/lb-public: "true"

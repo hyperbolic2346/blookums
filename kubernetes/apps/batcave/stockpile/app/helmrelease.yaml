@@ -65,7 +65,7 @@ spec:
             image: *apiImage
             command: ["node", "dist/seed/main.js"]
             env:
-              SUPER_ADMIN_EMAILS: "mike@batcaveballistics.com"
+              SUPER_ADMIN_EMAILS: "mike@${SECRET_DOMAIN_QM}"
             envFrom: *envFrom
         containers:
           main:
@@ -83,7 +83,7 @@ spec:
               AUTH_REQUIRE_STRONG_SECRET: "true"
               AUTH_POST_LOGIN_REDIRECT: "/"
               DEFAULT_TENANT: "bat-cave-ballistics"
-              SUPER_ADMIN_EMAILS: "mike@batcaveballistics.com"
+              SUPER_ADMIN_EMAILS: "mike@${SECRET_DOMAIN_QM}"
               # Settings › Printing shows the print helper card (pairing codes)
               # only when this is set. The releases page, not /releases/latest:
               # the test builds are pre-releases, which "latest" skips.

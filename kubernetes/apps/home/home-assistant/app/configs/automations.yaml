@@ -289,7 +289,7 @@
     input:
       camera: camera.gate
       notify_group: mikeandjolei
-      base_url: https://hass.burntsheep.com
+      base_url: !secret hass_base_url
       ios_live_view: true
       zones:
       - wilson
@@ -306,7 +306,7 @@
     input:
       camera: camera.gate
       notify_group: mikeandjolei
-      base_url: https://hass.burntsheep.com
+      base_url: !secret hass_base_url
       ios_live_view: true
       zones: []
       labels:
@@ -321,7 +321,7 @@
     input:
       camera: camera.gate_rear
       notify_group: mikeandjolei
-      base_url: https://hass.burntsheep.com
+      base_url: !secret hass_base_url
       ios_live_view: true
       zones:
       - wilson
@@ -337,7 +337,7 @@
     input:
       camera: camera.back_drive
       notify_group: mikeandjolei
-      base_url: https://hass.burntsheep.com
+      base_url: !secret hass_base_url
       ios_live_view: true
       zones:
       - wilson
@@ -353,7 +353,7 @@
     input:
       camera: camera.front_door
       notify_group: mikeandjolei
-      base_url: https://hass.burntsheep.com
+      base_url: !secret hass_base_url
       ios_live_view: true
       zones:
       - wilson
@@ -369,7 +369,7 @@
     input:
       camera: camera.front_door
       notify_group: mikeandjolei
-      base_url: https://hass.burntsheep.com
+      base_url: !secret hass_base_url
       ios_live_view: true
       zones:
       - wilson
@@ -689,6 +689,8 @@
 - id: '1774414069387'
   alias: Bathroom - Start Sound on Toilet Motion
   description: Start privacy sound when toilet sensor fires, not on room entry
+  variables:
+    hass_base_url: !secret hass_base_url
   triggers:
   - trigger: state
     entity_id: binary_sensor.master_bath1_motion
@@ -709,7 +711,7 @@
     target:
       entity_id: media_player.master_bathroom
     data:
-      media_content_id: "https://hass.burntsheep.com/local/{{ states('input_select.bathroom_sound') }}.mp3"
+      media_content_id: "{{ hass_base_url }}/local/{{ states('input_select.bathroom_sound') }}.mp3"
       media_content_type: music
   - delay: 00:00:03
   - action: media_player.repeat_set

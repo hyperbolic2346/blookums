@@ -33,7 +33,7 @@ spec:
         certificateRefs:
           - kind: Secret
             name: ${SECRET_DOMAIN/./-}-production-tls
-    # nerdbucket.org on the home network only: names that must not be
+    # ${SECRET_DOMAIN_NERDBUCKET} on the home network only: names that must not be
     # public (stockpile-info, the sales page's test copy). The same wildcard
     # certificate as the external gateway's https-nerdbucket listener. Such a name
     # needs its own DNS record (a DNSEndpoint beside its route): k8s-gateway
