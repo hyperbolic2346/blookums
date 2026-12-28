@@ -80,4 +80,12 @@ ingress:
     service: *svc-external
     originRequest:
       originServerName: "www.${SECRET_DOMAIN_ARCHIVE}"
+  - hostname: "${SECRET_DOMAIN_STATIC}"
+    service: *svc-external
+    originRequest:
+      originServerName: "${SECRET_DOMAIN_STATIC}"
+  - hostname: "www.${SECRET_DOMAIN_STATIC}"
+    service: *svc-external
+    originRequest:
+      originServerName: "www.${SECRET_DOMAIN_STATIC}"
   - service: http_status:404
