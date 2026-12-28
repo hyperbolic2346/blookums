@@ -149,3 +149,20 @@ spec:
   policy:
     numerical:
       order: asc
+---
+# The static site follows main. The build number is its workflow's run number.
+# Its ImageRepository is in ../static-site.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: static-site
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: static-site
+  filterTags:
+    pattern: '^main-[0-9a-f]+-b(?P<build>\d+)$'
+    extract: '$build'
+  policy:
+    numerical:
+      order: asc
