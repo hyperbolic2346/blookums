@@ -3,8 +3,10 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  # renovate: datasource=github-releases depName=dragonflydb/dragonfly-operator
-  - https://raw.githubusercontent.com/dragonflydb/dragonfly-operator/v1.9.0/manifests/crd.yaml
+  # Committed copy of the operator's CRD (v1.9.0), so builds don't depend on GitHub's raw file host.
+  # Renovate can't refresh it. When the operator image in helmrelease.yaml changes, update it from:
+  # https://raw.githubusercontent.com/dragonflydb/dragonfly-operator/<version>/manifests/crd.yaml
+  - ./crd.yaml
   - ./helmrelease.yaml
   - ./ocirepository.yaml
   - ./rbac.yaml
