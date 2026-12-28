@@ -80,4 +80,12 @@ ingress:
     service: *svc-external
     originRequest:
       originServerName: "www.thebrideworeblue.com"
+  - hostname: "muffintin.productions"
+    service: *svc-external
+    originRequest:
+      originServerName: "muffintin.productions"
+  - hostname: "www.muffintin.productions"
+    service: *svc-external
+    originRequest:
+      originServerName: "www.muffintin.productions"
   - service: http_status:404

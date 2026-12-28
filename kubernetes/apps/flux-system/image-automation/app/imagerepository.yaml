@@ -114,3 +114,16 @@ spec:
   interval: 10m
   secretRef:
     name: ghcr-pull
+---
+# muffintin.productions, built by GitHub Actions in
+# MinionMcMuffin/MuffinTinProductions.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: muffintin
+  namespace: flux-system
+spec:
+  image: ghcr.io/minionmcmuffin/muffintinproductions
+  interval: 10m
+  secretRef:
+    name: ghcr-pull

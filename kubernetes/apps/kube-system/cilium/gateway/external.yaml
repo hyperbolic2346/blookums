@@ -107,3 +107,25 @@ spec:
         certificateRefs:
           - kind: Secret
             name: thebrideworeblue-com-production-tls
+    - name: https-muffintin-bare
+      protocol: HTTPS
+      port: 443
+      hostname: "muffintin.productions"
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: muffintin-productions-production-tls
+    - name: https-muffintin
+      protocol: HTTPS
+      port: 443
+      hostname: "*.muffintin.productions"
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: muffintin-productions-production-tls

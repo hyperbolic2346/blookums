@@ -149,3 +149,20 @@ spec:
   policy:
     numerical:
       order: asc
+---
+# muffintin.productions follows main. The build number is the workflow's run
+# number in MinionMcMuffin/MuffinTinProductions.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: muffintin
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: muffintin
+  filterTags:
+    pattern: '^main-[0-9a-f]+-b(?P<build>\d+)$'
+    extract: '$build'
+  policy:
+    numerical:
+      order: asc

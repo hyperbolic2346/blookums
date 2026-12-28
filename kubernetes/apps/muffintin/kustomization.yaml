@@ -1,0 +1,14 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+# muffintin.productions. Its image is built from a repository outside this
+# cluster's control and deploys without review, so it has its own namespace.
+#
+# This namespace does not include the common component: nothing here uses
+# Flux substitution, so the shared cluster secrets are not copied into it.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: muffintin
+
+resources:
+  - ./namespace.yaml
+  - ./website/ks.yaml

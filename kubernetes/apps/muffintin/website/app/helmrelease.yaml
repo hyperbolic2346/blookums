@@ -1,0 +1,96 @@
+---
+# muffintin.productions: static files behind nginx, built by GitHub Actions in
+# MinionMcMuffin/MuffinTinProductions. No database, login or stored data.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: muffintin
+  namespace: muffintin
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: muffintin
+  maxHistory: 2
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  uninstall:
+    keepHistory: false
+  values:
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: muffintin-ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile: {type: RuntimeDefault}
+
+    controllers:
+      main:
+        strategy: RollingUpdate
+        containers:
+          main:
+            image:
+              repository: ghcr.io/minionmcmuffin/muffintinproductions
+              tag: main-93d14c9-b1 # {"$imagepolicy": "flux-system:muffintin:tag"}
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: ["ALL"]}
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: 8080
+                  periodSeconds: 10
+                  timeoutSeconds: 1
+                  failureThreshold: 3
+              readiness: *probes
+              startup:
+                enabled: false
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+
+    service:
+      main:
+        controller: main
+        ports:
+          http:
+            port: 8080
+
+    persistence:
+      # nginx writes its pid and temporary files here.
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+
+    route:
+      main:
+        # www answers with a redirect to the bare domain (nginx.conf in the image).
+        hostnames: ["muffintin.productions", "www.muffintin.productions"]
+        parentRefs:
+          - name: external
+            namespace: kube-system
+            sectionName: https-muffintin-bare
+          - name: external
+            namespace: kube-system
+            sectionName: https-muffintin
+        rules:
+          - backendRefs:
+              - identifier: main
+                port: 8080
