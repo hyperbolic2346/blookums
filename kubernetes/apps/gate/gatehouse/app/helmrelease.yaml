@@ -18,7 +18,7 @@ spec:
           main:
             image:
               repository: ghcr.io/hyperbolic2346/gatehouse
-              tag: 40dddd0d67b9b800880aa2a9ae8849dd3c0551ea@sha256:ff58f64613ff77aa2567b36ee2e78cf599fde75ed8a989e879d2743e84f16c05
+              tag: d1a3ffaf5c0b1fd3ff5489465f0206fcada7b26c@sha256:12ff7703eab0ea695e5db9120e26f0cc4c057f77f3b27b6173797aa31ced2724
             env:
               PORT: "8080"
               FRONTEND_DIR: /app/frontend-dist
