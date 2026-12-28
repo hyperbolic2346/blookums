@@ -53,7 +53,7 @@ spec:
         type: LoadBalancer
         externalTrafficPolicy: Cluster
         # Public AT&T static IP (opt-in to pool-public). Reachable at
-        # valheim.burntsheep.com:2456 once a grey-cloud A record points there.
+        # valheim.${SECRET_DOMAIN}:2456 once a grey-cloud A record points there.
         labels:
           io.cilium/lb-public: "true"
         annotations:

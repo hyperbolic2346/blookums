@@ -49,7 +49,7 @@ spec:
           from: All
       tls:
         certificateRefs:
-          # Reuses the existing wildcard cert -- *.burntsheep.com already covers
-          # volition.burntsheep.com, so no new Certificate resource is needed.
+          # Reuses the existing wildcard cert -- *.${SECRET_DOMAIN} already covers
+          # volition.${SECRET_DOMAIN}, so no new Certificate resource is needed.
           - kind: Secret
             name: ${SECRET_DOMAIN/./-}-production-tls

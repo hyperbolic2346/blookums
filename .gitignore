@@ -11,8 +11,8 @@
 /cluster.yaml
 /nodes.yaml
 # Kubernetes
-kubeconfig
-talosconfig
+kubeconfig*
+talosconfig*
 # Misc.
 .private/
 .task/

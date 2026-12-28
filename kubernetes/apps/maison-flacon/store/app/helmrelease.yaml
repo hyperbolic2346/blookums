@@ -80,7 +80,7 @@ spec:
               STORE_CORS: "https://maison-flacon.com"
               ADMIN_CORS: "https://maison-flacon.com"
               AUTH_CORS: "https://maison-flacon.com"
-              ADMIN_EMAIL: "mike@nerdbucket.org"
+              ADMIN_EMAIL: "mike@${SECRET_DOMAIN_NERDBUCKET}"
               # Starting value for the owner's alerts; she changes it in the
               # admin under Settings > Alerts.
               OWNER_EMAIL: "sales@maison-flacon.com"

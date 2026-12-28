@@ -1,7 +1,7 @@
 {
   "title": "Teeter telemetry",
   "uid": "telemetry-teeter",
-  "description": "Anonymous play data from Teeter, from telemetry.nerdbucket.org. Days are UTC. Raw events cover the last 13 months; the \"kept for good\" panel reads the daily rollup.",
+  "description": "Anonymous play data from Teeter, from the telemetry service. Days are UTC. Raw events cover the last 13 months; the \"kept for good\" panel reads the daily rollup.",
   "tags": [
     "telemetry",
     "teeter"

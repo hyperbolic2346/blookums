@@ -56,7 +56,7 @@ spec:
             image: *apiImage
             env:
               QM_CANONICAL_HOST: "quartermaster.${SECRET_DOMAIN_QM}"
-              # qm. and the burntsheep names 301 at the gateway (httproute.yaml) first.
+              # qm. and the legacy-domain names 301 at the gateway (httproute.yaml) first.
               QM_REDIRECT_HOSTS: ""
               QM_SECURE_COOKIES: "true"
               QM_CORS_ORIGINS: ""

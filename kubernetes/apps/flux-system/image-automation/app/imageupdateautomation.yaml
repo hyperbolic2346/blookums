@@ -31,7 +31,7 @@ spec:
         branch: main
     commit:
       author:
-        email: flux@burntsheep.com
+        email: fluxcdbot@users.noreply.github.com
         name: fluxcdbot
       messageTemplate: |
         chore(images): {{ range .Changed.Changes }}{{ print .OldValue }} -> {{ println .NewValue }}{{ end }}

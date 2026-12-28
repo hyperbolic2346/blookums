@@ -107,7 +107,7 @@ spec:
             image: *apiImage
             command: ["node", "dist/seed/main.js"]
             env:
-              SUPER_ADMIN_EMAILS: "mike@batcaveballistics.com"
+              SUPER_ADMIN_EMAILS: "mike@${SECRET_DOMAIN_QM}"
             envFrom: *envFrom
           # The online store's public role, right after migrate, on every start
           # (a refresh's copy comes with no grants; grants grow with features).
@@ -163,7 +163,7 @@ spec:
               AUTH_REQUIRE_STRONG_SECRET: "true"
               AUTH_POST_LOGIN_REDIRECT: "/"
               DEFAULT_TENANT: "bat-cave-ballistics"
-              SUPER_ADMIN_EMAILS: "mike@batcaveballistics.com"
+              SUPER_ADMIN_EMAILS: "mike@${SECRET_DOMAIN_QM}"
             envFrom: &envFromQbo
               - configMapRef:
                   name: stockpile-staging-env

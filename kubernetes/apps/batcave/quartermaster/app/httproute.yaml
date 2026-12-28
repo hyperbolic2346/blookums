@@ -1,5 +1,5 @@
 ---
-# 301 the short name (qm.${SECRET_DOMAIN_QM}) and the legacy burntsheep names
+# 301 the short name (qm.${SECRET_DOMAIN_QM}) and the legacy-domain names
 # to the canonical quartermaster.${SECRET_DOMAIN_QM}, path preserved.
 # Done at the gateway rather than via QM_REDIRECT_HOSTS: the app's own redirect
 # rebuilds request.url, which is http:// behind TLS termination.

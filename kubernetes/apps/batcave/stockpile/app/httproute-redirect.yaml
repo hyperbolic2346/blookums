@@ -1,5 +1,5 @@
 ---
-# Permanent redirect from the legacy burntsheep hostname to nerdbucket.
+# Permanent redirect from the legacy hostname to the current one.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:

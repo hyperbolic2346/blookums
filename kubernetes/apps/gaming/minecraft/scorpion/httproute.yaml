@@ -7,7 +7,7 @@ metadata:
 spec:
   hostnames: ["scorpion.${SECRET_DOMAIN}"]
   parentRefs:
-    # PUBLIC AND UNAUTHENTICATED. The tunnel routes *.burntsheep.com to
+    # PUBLIC AND UNAUTHENTICATED. The tunnel routes *.${SECRET_DOMAIN} to
     # cilium-gateway-external and a wildcard DNS record already exists, so
     # attaching here puts the map on the open internet. There is deliberately
     # no Cloudflare Access policy on this hostname: anyone who knows the name
