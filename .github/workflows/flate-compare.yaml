@@ -4,16 +4,17 @@ name: "Flate Compare"
 on:
   pull_request:
     branches: ["main"]
-    paths: [.github/workflows/flate-compare.yaml]
+    paths: [.github/workflows/flate-compare.yaml, scripts/flate-supply.sh]
 permissions:
   contents: read
 jobs:
   replay:
-    name: Replay ${{ matrix.sha }}
+    name: Replay ${{ matrix.sha }} ${{ matrix.r }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
+        r: ["hr helmrelease", "ks kustomization"]
         sha: ["97ebc687", "ac49f7c0", "52e8468b", "e2c71b50", "e98bfdf4"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -25,42 +26,57 @@ jobs:
         env:
           SHA: ${{ matrix.sha }}
         run: |
+          ./scripts/flate-supply.sh > "$RUNNER_TEMP/supply.yaml"
           url=$(git remote get-url origin)
           for d in "pull $SHA" "default $SHA^1"; do
             set -- $d
             git clone -q --no-checkout . "$1" && git -C "$1" checkout -q "$2" && git -C "$1" remote set-url origin "$url"
           done
-          fl() { docker run --rm -v "$PWD:/github/workspace" -w /github/workspace ghcr.io/allenporter/flux-local:v8.4.0 "$@"; }
+          fl() { docker run --rm -e HOME=/tmp -v "$PWD:/github/workspace" -w /github/workspace ghcr.io/allenporter/flux-local:v8.4.0 "$@"; }
           fl --version >/dev/null 2>&1
-          for r in "hr helmrelease" "ks kustomization"; do
+          for r in "${{ matrix.r }}"; do
             set -- $r
             s=$SECONDS
-            (cd pull && flate diff "$1" --base "$SHA^1" --path ./kubernetes/flux/cluster -o diff) > "flate-$1.txt" 2> "flate-$1.err"
+            (cd pull && flate diff "$1" --base "$SHA^1" --path ./kubernetes/flux/cluster --supply "$RUNNER_TEMP/supply.yaml" -o diff) > "flate-$1.txt" 2> "flate-$1.err"
             echo "RESULT flate diff $1 exit=$? secs=$((SECONDS-s)) lines=$(wc -l < flate-$1.txt)"
             s=$SECONDS
             fl diff "$2" --unified 3 --path pull/kubernetes/flux/cluster --path-orig default/kubernetes/flux/cluster --strip-attrs "helm.sh/chart,checksum/config,app.kubernetes.io/version,chart" --limit-bytes 0 --all-namespaces --sources flux-system > "fl-$1.txt" 2> "fl-$1.err"
             echo "RESULT flux-local diff $1 exit=$? secs=$((SECONDS-s)) lines=$(wc -l < fl-$1.txt)"
             for t in flate fl; do
-              grep -E '^[+-]' "$t-$1.txt" | grep -vE '^(\+\+\+|---)' | sed -E 's/^([+-])[[:space:]]*/\1/' | sort > "$t-$1.set"
+              grep -E '^[+-]' "$t-$1.txt" | grep -vE '^(\+\+\+|---)' | sed -E "s/^([+-])[[:space:]]*/\1/; s/[\"']//g" | sed -E 's/\.\.PLACEHOLDER_([A-Z_]+)\.\./placeholder-\L\1/g; /placeholder-/s/_/-/g' | grep -vE '^[+-](---)?$' | sort > "$t-$1.set"
             done
             echo "::group::$1 changed lines only in flate (<) or only in flux-local (>)"; diff "flate-$1.set" "fl-$1.set" | head -150; echo "::endgroup::"
             echo "::group::$1 flate output"; head -120 "flate-$1.txt"; tail -15 "flate-$1.err"; echo "::endgroup::"
             echo "::group::$1 flux-local output"; head -120 "fl-$1.txt"; tail -15 "fl-$1.err"; echo "::endgroup::"
           done
   broken:
-    name: Broken input
+    name: Broken ${{ matrix.case }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [chart, file]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: home-operations/flate/action@90cd40f400e6c81eda8aaac2be9766e9181790fc # v0.8.3
       - name: Both tools against broken manifests
         shell: bash {0}
+        env:
+          CASE: ${{ matrix.case }}
         run: |
-          both() {
-            flate test --base= --path ./kubernetes/flux/cluster > f.txt 2>&1; echo "RESULT $1 flate exit=$?"; grep -iE 'fail|error|passed' f.txt | head -8
-            docker run --rm -v "$PWD:/github/workspace" -w /github/workspace ghcr.io/allenporter/flux-local:v8.4.0 test --enable-helm --all-namespaces --path kubernetes/flux/cluster > l.txt 2>&1; echo "RESULT $1 flux-local exit=$?"; grep -iE 'failed|error|passed' l.txt | tail -8
-          }
-          f=$(grep -rl 'kind: OCIRepository' kubernetes/apps | head -1); echo "file $f"
-          sed -i -E 's/^( +)tag: .*/\1tag: 0.0.0-missing/' "$f"; git diff --stat; both missing-chart; git checkout -q .
-          k=$(find kubernetes/apps -path '*/app/kustomization.yaml' | head -1); echo "file $k"
-          sed -i -E 's/^resources:/resources:\n  - .\/does-not-exist.yaml/' "$k"; git diff --stat; both missing-file; git checkout -q .
+          ./scripts/flate-supply.sh > "$RUNNER_TEMP/supply.yaml"
+          if [ "$CASE" = chart ]; then
+            f=kubernetes/apps/media/bazarr/app/ocirepository.yaml
+            [ -f "$f" ] || f=$(grep -rl 'kind: OCIRepository' kubernetes/apps/media | head -1)
+            sed -i -E 's/^( +)tag: .*/\1tag: 0.0.0-missing/' "$f"
+          else
+            f=$(find kubernetes/apps/media -path '*/app/kustomization.yaml' | head -1)
+            sed -i -E 's/^resources:/resources:\n  - .\/does-not-exist.yaml/' "$f"
+          fi
+          git diff --stat
+          flate test --base= --path ./kubernetes/flux/cluster --supply "$RUNNER_TEMP/supply.yaml" > f.txt 2>&1 &
+          p=$!
+          timeout 420 docker run --rm -e HOME=/tmp -v "$PWD:/github/workspace" -w /github/workspace ghcr.io/allenporter/flux-local:v8.4.0 test --enable-helm --all-namespaces --path kubernetes/flux/cluster > l.txt 2>&1
+          echo "RESULT $CASE flux-local exit=$?"
+          wait $p; echo "RESULT $CASE flate exit=$?"
+          grep -E '✗|warnings' f.txt | head -8; grep -iE '^FAILED|passed|failed in|^E ' l.txt | tail -8 | cut -c1-300
