@@ -85,3 +85,25 @@ spec:
         certificateRefs:
           - kind: Secret
             name: ${SECRET_DOMAIN_QM/./-}-production-tls
+    - name: https-thebrideworeblue-bare
+      protocol: HTTPS
+      port: 443
+      hostname: "thebrideworeblue.com"
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: thebrideworeblue-com-production-tls
+    - name: https-thebrideworeblue
+      protocol: HTTPS
+      port: 443
+      hostname: "*.thebrideworeblue.com"
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: thebrideworeblue-com-production-tls
