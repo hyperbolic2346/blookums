@@ -9,5 +9,5 @@ spec:
   issuerRef:
     name: letsencrypt-production
     kind: ClusterIssuer
-  commonName: joltwagon.com
-  dnsNames: ["joltwagon.com", "*.joltwagon.com"]
+  commonName: ${SECRET_DOMAIN_BLOG}
+  dnsNames: ["${SECRET_DOMAIN_BLOG}", "*.${SECRET_DOMAIN_BLOG}"]

@@ -52,7 +52,7 @@ spec:
     - name: https-fierypyropixy
       protocol: HTTPS
       port: 443
-      hostname: "*.fierypyropixy.com"
+      hostname: "*.${SECRET_DOMAIN_GALLERY}"
       allowedRoutes:
         namespaces:
           from: All
@@ -63,7 +63,7 @@ spec:
     - name: https-fierypyropixy-bare
       protocol: HTTPS
       port: 443
-      hostname: "fierypyropixy.com"
+      hostname: "${SECRET_DOMAIN_GALLERY}"
       allowedRoutes:
         namespaces:
           from: All
@@ -74,7 +74,7 @@ spec:
     - name: https-joltwagon
       protocol: HTTPS
       port: 443
-      hostname: "joltwagon.com"
+      hostname: "${SECRET_DOMAIN_BLOG}"
       allowedRoutes:
         namespaces:
           from: All

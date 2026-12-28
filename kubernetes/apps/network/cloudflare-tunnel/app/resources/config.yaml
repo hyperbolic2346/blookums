@@ -7,15 +7,15 @@ ingress:
     service: &svc-external https://cilium-gateway-external.kube-system.svc.cluster.local
   - hostname: "*.${SECRET_DOMAIN}"
     service: *svc-external
-  - hostname: "fierypyropixy.com"
+  - hostname: "${SECRET_DOMAIN_GALLERY}"
     service: &svc-internal https://cilium-gateway-internal.kube-system.svc.cluster.local
     originRequest:
       noTLSVerify: true
-  - hostname: "*.fierypyropixy.com"
+  - hostname: "*.${SECRET_DOMAIN_GALLERY}"
     service: *svc-internal
     originRequest:
       noTLSVerify: true
-  - hostname: "joltwagon.com"
+  - hostname: "${SECRET_DOMAIN_BLOG}"
     service: *svc-internal
     originRequest:
       noTLSVerify: true
@@ -54,14 +54,14 @@ ingress:
     service: *svc-external
     originRequest:
       originServerName: "telemetry.${SECRET_DOMAIN_NERDBUCKET}"
-  - hostname: "maison-flacon.com"
+  - hostname: "${SECRET_DOMAIN_STORE}"
     service: *svc-external
     originRequest:
-      originServerName: "maison-flacon.com"
-  - hostname: "www.maison-flacon.com"
+      originServerName: "${SECRET_DOMAIN_STORE}"
+  - hostname: "www.${SECRET_DOMAIN_STORE}"
     service: *svc-external
     originRequest:
-      originServerName: "www.maison-flacon.com"
+      originServerName: "www.${SECRET_DOMAIN_STORE}"
   - hostname: "quartermaster.${SECRET_DOMAIN_QM}"
     service: *svc-external
     originRequest:
@@ -72,12 +72,12 @@ ingress:
     service: *svc-external
     originRequest:
       originServerName: "qm.${SECRET_DOMAIN_QM}"
-  - hostname: "thebrideworeblue.com"
+  - hostname: "${SECRET_DOMAIN_ARCHIVE}"
     service: *svc-external
     originRequest:
-      originServerName: "thebrideworeblue.com"
-  - hostname: "www.thebrideworeblue.com"
+      originServerName: "${SECRET_DOMAIN_ARCHIVE}"
+  - hostname: "www.${SECRET_DOMAIN_ARCHIVE}"
     service: *svc-external
     originRequest:
-      originServerName: "www.thebrideworeblue.com"
+      originServerName: "www.${SECRET_DOMAIN_ARCHIVE}"
   - service: http_status:404

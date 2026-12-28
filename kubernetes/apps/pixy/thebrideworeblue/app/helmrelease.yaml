@@ -1,5 +1,5 @@
 ---
-# thebrideworeblue.com: the 2006-2007 blog, recovered from the Internet Archive
+# The archived blog: the 2006-2007 blog, recovered from the Internet Archive
 # as static files behind nginx. No database, login or stored data.
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -82,7 +82,7 @@ spec:
     route:
       main:
         # www answers with a redirect to the bare domain (nginx.conf in the image).
-        hostnames: ["thebrideworeblue.com", "www.thebrideworeblue.com"]
+        hostnames: ["${SECRET_DOMAIN_ARCHIVE}", "www.${SECRET_DOMAIN_ARCHIVE}"]
         parentRefs:
           - name: external
             namespace: kube-system

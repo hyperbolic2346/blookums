@@ -9,5 +9,5 @@ spec:
   issuerRef:
     name: letsencrypt-production
     kind: ClusterIssuer
-  commonName: fierypyropixy.com
-  dnsNames: ["fierypyropixy.com", "*.fierypyropixy.com"]
+  commonName: ${SECRET_DOMAIN_GALLERY}
+  dnsNames: ["${SECRET_DOMAIN_GALLERY}", "*.${SECRET_DOMAIN_GALLERY}"]

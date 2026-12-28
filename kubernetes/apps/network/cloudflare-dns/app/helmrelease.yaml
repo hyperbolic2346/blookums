@@ -52,7 +52,7 @@ spec:
     sources: ["crd", "gateway-httproute"]
     txtPrefix: k8s.
     txtOwnerId: default
-    domainFilters: ["${SECRET_DOMAIN}", "fierypyropixy.com", "joltwagon.com", "maison-flacon.com", "thebrideworeblue.com", "${SECRET_DOMAIN_NERDBUCKET}", "${SECRET_DOMAIN_QM}"]
+    domainFilters: ["${SECRET_DOMAIN}", "${SECRET_DOMAIN_GALLERY}", "${SECRET_DOMAIN_BLOG}", "${SECRET_DOMAIN_STORE}", "${SECRET_DOMAIN_ARCHIVE}", "${SECRET_DOMAIN_NERDBUCKET}", "${SECRET_DOMAIN_QM}"]
     serviceMonitor:
       enabled: true
     podAnnotations:
