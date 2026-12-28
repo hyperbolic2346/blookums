@@ -11,6 +11,7 @@ on:
     paths:
       - .github/workflows/flate.yaml
       - kubernetes/**
+      - scripts/flate-supply.sh
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.number || github.ref }}
@@ -30,10 +31,13 @@ jobs:
       - name: Setup flate
         uses: home-operations/flate/action@90cd40f400e6c81eda8aaac2be9766e9181790fc # v0.8.3
 
+      - name: Generate Placeholder Secrets
+        run: ./scripts/flate-supply.sh > "$RUNNER_TEMP/supply.yaml"
+
       # The action exports FLATE_BASE, which limits the test to changed resources.
       # The empty --base tests the whole cluster, as flux-local does.
       - name: Run flate test
-        run: flate test --base= --path ./kubernetes/flux/cluster
+        run: flate test --base= --path ./kubernetes/flux/cluster --supply "$RUNNER_TEMP/supply.yaml"
 
   diff:
     name: Flate Diff
@@ -52,11 +56,15 @@ jobs:
       - name: Setup flate
         uses: home-operations/flate/action@90cd40f400e6c81eda8aaac2be9766e9181790fc # v0.8.3
 
+      - name: Generate Placeholder Secrets
+        run: ./scripts/flate-supply.sh > "$RUNNER_TEMP/supply.yaml"
+
       - name: Run flate diff
         run: >-
           flate diff ${{ matrix.resources }}
           --base "HEAD^1"
           --path ./kubernetes/flux/cluster
+          --supply "$RUNNER_TEMP/supply.yaml"
           --output github
           > diff.md
 
