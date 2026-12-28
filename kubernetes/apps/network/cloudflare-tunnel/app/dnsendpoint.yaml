@@ -29,19 +29,19 @@ spec:
       providerSpecific:
         - name: external-dns.kubernetes.io/cloudflare-proxied
           value: "true"
-    - dnsName: "fierypyropixy.com"
+    - dnsName: "${SECRET_DOMAIN_GALLERY}"
       recordType: CNAME
       targets: ["9eb7347a-a83a-43d4-bf3c-142eff3f177e.cfargotunnel.com"]
       providerSpecific:
         - name: external-dns.kubernetes.io/cloudflare-proxied
           value: "true"
-    - dnsName: "blog.fierypyropixy.com"
+    - dnsName: "blog.${SECRET_DOMAIN_GALLERY}"
       recordType: CNAME
       targets: ["9eb7347a-a83a-43d4-bf3c-142eff3f177e.cfargotunnel.com"]
       providerSpecific:
         - name: external-dns.kubernetes.io/cloudflare-proxied
           value: "true"
-    - dnsName: "joltwagon.com"
+    - dnsName: "${SECRET_DOMAIN_BLOG}"
       recordType: CNAME
       targets: ["9eb7347a-a83a-43d4-bf3c-142eff3f177e.cfargotunnel.com"]
       providerSpecific:
@@ -89,13 +89,13 @@ spec:
       providerSpecific:
         - name: external-dns.kubernetes.io/cloudflare-proxied
           value: "true"
-    - dnsName: "maison-flacon.com"
+    - dnsName: "${SECRET_DOMAIN_STORE}"
       recordType: CNAME
       targets: ["9eb7347a-a83a-43d4-bf3c-142eff3f177e.cfargotunnel.com"]
       providerSpecific:
         - name: external-dns.kubernetes.io/cloudflare-proxied
           value: "true"
-    - dnsName: "www.maison-flacon.com"
+    - dnsName: "www.${SECRET_DOMAIN_STORE}"
       recordType: CNAME
       targets: ["9eb7347a-a83a-43d4-bf3c-142eff3f177e.cfargotunnel.com"]
       providerSpecific:
@@ -113,13 +113,13 @@ spec:
       providerSpecific:
         - name: external-dns.kubernetes.io/cloudflare-proxied
           value: "true"
-    - dnsName: "thebrideworeblue.com"
+    - dnsName: "${SECRET_DOMAIN_ARCHIVE}"
       recordType: CNAME
       targets: ["9eb7347a-a83a-43d4-bf3c-142eff3f177e.cfargotunnel.com"]
       providerSpecific:
         - name: external-dns.kubernetes.io/cloudflare-proxied
           value: "true"
-    - dnsName: "www.thebrideworeblue.com"
+    - dnsName: "www.${SECRET_DOMAIN_ARCHIVE}"
       recordType: CNAME
       targets: ["9eb7347a-a83a-43d4-bf3c-142eff3f177e.cfargotunnel.com"]
       providerSpecific:

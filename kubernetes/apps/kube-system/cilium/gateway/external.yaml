@@ -53,7 +53,7 @@ spec:
     - name: https-maison-flacon-bare
       protocol: HTTPS
       port: 443
-      hostname: "maison-flacon.com"
+      hostname: "${SECRET_DOMAIN_STORE}"
       allowedRoutes:
         namespaces:
           from: All
@@ -64,7 +64,7 @@ spec:
     - name: https-maison-flacon
       protocol: HTTPS
       port: 443
-      hostname: "*.maison-flacon.com"
+      hostname: "*.${SECRET_DOMAIN_STORE}"
       allowedRoutes:
         namespaces:
           from: All
@@ -88,7 +88,7 @@ spec:
     - name: https-thebrideworeblue-bare
       protocol: HTTPS
       port: 443
-      hostname: "thebrideworeblue.com"
+      hostname: "${SECRET_DOMAIN_ARCHIVE}"
       allowedRoutes:
         namespaces:
           from: All
@@ -99,7 +99,7 @@ spec:
     - name: https-thebrideworeblue
       protocol: HTTPS
       port: 443
-      hostname: "*.thebrideworeblue.com"
+      hostname: "*.${SECRET_DOMAIN_ARCHIVE}"
       allowedRoutes:
         namespaces:
           from: All

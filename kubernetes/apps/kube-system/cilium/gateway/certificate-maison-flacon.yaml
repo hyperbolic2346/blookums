@@ -9,5 +9,5 @@ spec:
   issuerRef:
     name: letsencrypt-production
     kind: ClusterIssuer
-  commonName: maison-flacon.com
-  dnsNames: ["maison-flacon.com", "*.maison-flacon.com"]
+  commonName: ${SECRET_DOMAIN_STORE}
+  dnsNames: ["${SECRET_DOMAIN_STORE}", "*.${SECRET_DOMAIN_STORE}"]

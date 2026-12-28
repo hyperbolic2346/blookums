@@ -15,7 +15,7 @@ spec:
       namespace: kube-system
       sectionName: https-maison-flacon-bare
   hostnames:
-    - maison-flacon.com
+    - ${SECRET_DOMAIN_STORE}
   rules:
     - matches:
         - path:

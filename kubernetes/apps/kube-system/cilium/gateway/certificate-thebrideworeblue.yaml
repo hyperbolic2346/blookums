@@ -9,5 +9,5 @@ spec:
   issuerRef:
     name: letsencrypt-production
     kind: ClusterIssuer
-  commonName: thebrideworeblue.com
-  dnsNames: ["thebrideworeblue.com", "*.thebrideworeblue.com"]
+  commonName: ${SECRET_DOMAIN_ARCHIVE}
+  dnsNames: ["${SECRET_DOMAIN_ARCHIVE}", "*.${SECRET_DOMAIN_ARCHIVE}"]
