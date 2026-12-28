@@ -1547,11 +1547,7 @@ spec:
           },
           "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "name", "wideLayout": false},
           "targets": [
-            { "expr": "kube_deployment_status_replicas_unavailable{namespace=\"gate\", deployment=\"gate-gate\"}", "legendFormat": "Gate App", "refId": "A" },
-            { "expr": "kube_deployment_status_replicas_unavailable{namespace=\"gate\", deployment=\"gate-motion\"}", "legendFormat": "Motion Detector", "refId": "B" },
-            { "expr": "kube_deployment_status_replicas_unavailable{namespace=\"gate\", deployment=\"gate-celery\"}", "legendFormat": "Celery Workers", "refId": "C" },
-            { "expr": "kube_deployment_status_replicas_unavailable{namespace=\"gate\", deployment=\"gate-mysql\"}", "legendFormat": "MySQL", "refId": "D" },
-            { "expr": "kube_statefulset_replicas{namespace=\"gate\", statefulset=\"gate-rabbitmq-server\"} - kube_statefulset_status_replicas_ready{namespace=\"gate\", statefulset=\"gate-rabbitmq-server\"}", "legendFormat": "RabbitMQ", "refId": "E" }
+            { "expr": "kube_deployment_status_replicas_unavailable{namespace=\"gate\", deployment=\"gatehouse\"}", "legendFormat": "Gatehouse", "refId": "A" }
           ]
         },
         {
@@ -1572,11 +1568,7 @@ spec:
           },
           "options": { "showValue": "never", "mergeValues": true, "alignValue": "left", "legend": { "displayMode": "list", "placement": "bottom" } },
           "targets": [
-            { "expr": "kube_deployment_status_replicas_available{namespace=\"gate\", deployment=\"gate-gate\"}", "legendFormat": "Gate App", "refId": "A" },
-            { "expr": "kube_deployment_status_replicas_available{namespace=\"gate\", deployment=\"gate-motion\"}", "legendFormat": "Motion Detector", "refId": "B" },
-            { "expr": "kube_deployment_status_replicas_available{namespace=\"gate\", deployment=\"gate-celery\"}", "legendFormat": "Celery Workers", "refId": "C" },
-            { "expr": "kube_deployment_status_replicas_available{namespace=\"gate\", deployment=\"gate-mysql\"}", "legendFormat": "MySQL", "refId": "D" },
-            { "expr": "kube_statefulset_status_replicas_ready{namespace=\"gate\", statefulset=\"gate-rabbitmq-server\"}", "legendFormat": "RabbitMQ", "refId": "E" }
+            { "expr": "kube_deployment_status_replicas_available{namespace=\"gate\", deployment=\"gatehouse\"}", "legendFormat": "Gatehouse", "refId": "A" }
           ]
         }
       ],

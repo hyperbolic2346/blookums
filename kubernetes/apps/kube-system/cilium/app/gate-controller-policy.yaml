@@ -1,0 +1,24 @@
+---
+# The driveway gate controller (10.0.1.25) opens the gate for anyone who can
+# reach its web interface; it has no login. Nothing in the cluster needs that
+# interface: Gatehouse and Home Assistant operate the gate over MQTT. Block
+# it for every pod so a compromised app cannot open the gate.
+#
+# enableDefaultDeny is off, so this only takes away the one address and
+# leaves all other traffic exactly as it was.
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: deny-gate-controller
+spec:
+  endpointSelector:
+    matchExpressions:
+      - key: k8s:io.kubernetes.pod.namespace
+        operator: Exists
+  enableDefaultDeny:
+    ingress: false
+    egress: false
+  egressDeny:
+    - toCIDR:
+        - 10.0.1.25/32

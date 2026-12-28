@@ -1,4 +1,9 @@
+---
 apiVersion: rabbitmq.com/v1beta1
 kind: RabbitmqCluster
 metadata:
   name: gate-rabbitmq
+spec:
+  # Switched off with the rest of the old gate stack; see ./helmrelease.yaml.
+  # Keep this object: deleting it deletes the volume with it.
+  replicas: 0

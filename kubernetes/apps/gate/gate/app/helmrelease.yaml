@@ -13,13 +13,30 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: gate-charts
-  # gate-charts renders its Ingress unconditionally -- there is no values
-  # toggle for it -- and the cluster has had no ingress controller since the
-  # move to Cilium Gateway API, so it was never programmed. ./httproute.yaml
-  # serves gate.${SECRET_DOMAIN} instead, so drop the dead object here.
+  # The old PHP gate site, its motion recorder and its database are retired in
+  # favour of Gatehouse and Frigate, and switched off below. The chart has no
+  # replica setting, so patch it. All data stays on the volumes in ../../_pvc;
+  # to start the stack again, remove the replicas patch and the 0 in
+  # ./rabbitmq.yaml.
+  #
+  # gate-charts also renders its Ingress unconditionally, and the cluster has
+  # had no ingress controller since the move to Cilium Gateway API, so drop
+  # the dead object here.
   postRenderers:
     - kustomize:
         patches:
+          - target:
+              group: apps
+              version: v1
+              kind: Deployment
+              name: gate-(celery|gate|motion|mysql)
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: not-used
+              spec:
+                replicas: 0
           - target:
               group: networking.k8s.io
               version: v1
