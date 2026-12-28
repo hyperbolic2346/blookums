@@ -62,6 +62,15 @@ ingress:
     service: *svc-external
     originRequest:
       originServerName: "www.${SECRET_DOMAIN_STORE}"
+  # Stockpile shops' built-in website addresses (stockpile#1375, #1378). One
+  # rule for every shop: nothing per shop lives here. Host arrives as the
+  # shopper typed it (never set httpHostHeader: the storefront finds the shop
+  # by it). The SNI name is a fixed one the https-stockpile-shops listener's
+  # wildcard certificate covers; the wildcard itself is not a name to send.
+  - hostname: "*.${SECRET_DOMAIN_STOCKPILE_SHOPS}"
+    service: *svc-external
+    originRequest:
+      originServerName: "edge.${SECRET_DOMAIN_STOCKPILE_SHOPS}"
   - hostname: "quartermaster.${SECRET_DOMAIN_QM}"
     service: *svc-external
     originRequest:

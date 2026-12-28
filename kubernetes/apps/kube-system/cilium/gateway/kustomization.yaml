@@ -10,6 +10,7 @@ resources:
   - ./certificate-maison-flacon.yaml
   - ./certificate-nerdbucket.yaml
   - ./certificate-static-site.yaml
+  - ./certificate-stockpile-shops.yaml
   - ./certificate-thebrideworeblue.yaml
   - ./external.yaml
   - ./https-redirect.yaml
