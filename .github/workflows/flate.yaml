@@ -1,0 +1,100 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: "Flate"
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - .github/workflows/flate.yaml
+      - kubernetes/**
+      - scripts/flate-supply.sh
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Flate Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup flate
+        uses: home-operations/flate/action@90cd40f400e6c81eda8aaac2be9766e9181790fc # v0.8.3
+
+      - name: Generate Placeholder Secrets
+        run: ./scripts/flate-supply.sh > "$RUNNER_TEMP/supply.yaml"
+
+      # The action exports FLATE_BASE, which limits the test to changed resources.
+      # The empty --base tests the whole cluster.
+      - name: Run flate test
+        run: flate test --base= --path ./kubernetes/flux/cluster --supply "$RUNNER_TEMP/supply.yaml"
+
+  diff:
+    name: Flate Diff
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    strategy:
+      matrix:
+        resources: ["helmrelease", "kustomization"]
+      fail-fast: false
+    steps:
+      # HEAD is the PR's merge commit, so HEAD^1 is the base branch without the PR.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: Setup flate
+        uses: home-operations/flate/action@90cd40f400e6c81eda8aaac2be9766e9181790fc # v0.8.3
+
+      - name: Generate Placeholder Secrets
+        run: ./scripts/flate-supply.sh > "$RUNNER_TEMP/supply.yaml"
+
+      - name: Run flate diff
+        run: >-
+          flate diff ${{ matrix.resources }}
+          --base "HEAD^1"
+          --path ./kubernetes/flux/cluster
+          --supply "$RUNNER_TEMP/supply.yaml"
+          --output diff
+          > diff.patch
+
+      # GitHub limits a comment to 65536 characters and a job summary to 1 MiB.
+      - name: Generate Report
+        id: report
+        run: |
+          cat diff.patch
+          [ -s diff.patch ] || exit 0
+
+          # Print the diff in a code block, cut at a line end after $1 bytes.
+          report() {
+              echo '````diff'
+              LC_ALL=C awk -v max="$1" '{ size += length($0) + 1 } size > max { exit } { print }' diff.patch
+              echo '````'
+              if [ "$(wc -c < diff.patch)" -gt "$1" ]; then
+                  echo
+                  echo "Diff cut short, see the [full output]($RUN_URL)."
+              fi
+          }
+          { echo "### Diff (${{ matrix.resources }})"; report 1000000; } >> "$GITHUB_STEP_SUMMARY"
+          report 60000 > comment.md
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+      - name: Add Comment
+        if: ${{ steps.report.outputs.changed == 'true' }}
+        continue-on-error: true
+        uses: mshick/add-pr-comment@ec328af66588ab8f77cdeb2c264f14aba45bbf59 # v3.12
+        with:
+          message-id: "${{ github.event.pull_request.number }}/kubernetes/${{ matrix.resources }}"
+          message-path: comment.md
