@@ -1,8 +1,5 @@
 ---
 # yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
-# Trial of flate as the replacement for the deprecated flux-local. Runs beside
-# flux-local.yaml and reports in the job summary only, so PRs don't get two sets
-# of diff comments.
 name: "Flate"
 
 on:
@@ -35,16 +32,19 @@ jobs:
         run: ./scripts/flate-supply.sh > "$RUNNER_TEMP/supply.yaml"
 
       # The action exports FLATE_BASE, which limits the test to changed resources.
-      # The empty --base tests the whole cluster, as flux-local does.
+      # The empty --base tests the whole cluster.
       - name: Run flate test
         run: flate test --base= --path ./kubernetes/flux/cluster --supply "$RUNNER_TEMP/supply.yaml"
 
   diff:
     name: Flate Diff
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     strategy:
       matrix:
-        resources: ["hr", "ks"]
+        resources: ["helmrelease", "kustomization"]
       fail-fast: false
     steps:
       # HEAD is the PR's merge commit, so HEAD^1 is the base branch without the PR.
@@ -65,19 +65,36 @@ jobs:
           --base "HEAD^1"
           --path ./kubernetes/flux/cluster
           --supply "$RUNNER_TEMP/supply.yaml"
-          --output github
-          > diff.md
+          --output diff
+          > diff.patch
 
-      # Job summaries are limited to 1 MiB.
-      - name: Write Summary
-        if: ${{ !cancelled() }}
+      # GitHub limits a comment to 65536 characters and a job summary to 1 MiB.
+      - name: Generate Report
+        id: report
         run: |
-          cat diff.md
-          {
-              echo "### Diff (${{ matrix.resources }})"
-              if [ "$(wc -c < diff.md)" -gt 1000000 ]; then
-                  echo "Too large for the summary, see the job log."
-              else
-                  cat diff.md
+          cat diff.patch
+          [ -s diff.patch ] || exit 0
+
+          # Print the diff in a code block, cut at a line end after $1 bytes.
+          report() {
+              echo '````diff'
+              LC_ALL=C awk -v max="$1" '{ size += length($0) + 1 } size > max { exit } { print }' diff.patch
+              echo '````'
+              if [ "$(wc -c < diff.patch)" -gt "$1" ]; then
+                  echo
+                  echo "Diff cut short, see the [full output]($RUN_URL)."
               fi
-          } >> "$GITHUB_STEP_SUMMARY"
+          }
+          { echo "### Diff (${{ matrix.resources }})"; report 1000000; } >> "$GITHUB_STEP_SUMMARY"
+          report 60000 > comment.md
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+      - name: Add Comment
+        if: ${{ steps.report.outputs.changed == 'true' }}
+        continue-on-error: true
+        uses: mshick/add-pr-comment@ec328af66588ab8f77cdeb2c264f14aba45bbf59 # v3.12
+        with:
+          message-id: "${{ github.event.pull_request.number }}/kubernetes/${{ matrix.resources }}"
+          message-path: comment.md
