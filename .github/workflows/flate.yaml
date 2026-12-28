@@ -1,0 +1,75 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+# Trial of flate as the replacement for the deprecated flux-local. Runs beside
+# flux-local.yaml and reports in the job summary only, so PRs don't get two sets
+# of diff comments.
+name: "Flate"
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - .github/workflows/flate.yaml
+      - kubernetes/**
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Flate Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup flate
+        uses: home-operations/flate/action@90cd40f400e6c81eda8aaac2be9766e9181790fc # v0.8.3
+
+      # The action exports FLATE_BASE, which limits the test to changed resources.
+      # The empty --base tests the whole cluster, as flux-local does.
+      - name: Run flate test
+        run: flate test --base= --path ./kubernetes/flux/cluster
+
+  diff:
+    name: Flate Diff
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        resources: ["hr", "ks"]
+      fail-fast: false
+    steps:
+      # HEAD is the PR's merge commit, so HEAD^1 is the base branch without the PR.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: Setup flate
+        uses: home-operations/flate/action@90cd40f400e6c81eda8aaac2be9766e9181790fc # v0.8.3
+
+      - name: Run flate diff
+        run: >-
+          flate diff ${{ matrix.resources }}
+          --base "HEAD^1"
+          --path ./kubernetes/flux/cluster
+          --output github
+          > diff.md
+
+      # Job summaries are limited to 1 MiB.
+      - name: Write Summary
+        if: ${{ !cancelled() }}
+        run: |
+          cat diff.md
+          {
+              echo "### Diff (${{ matrix.resources }})"
+              if [ "$(wc -c < diff.md)" -gt 1000000 ]; then
+                  echo "Too large for the summary, see the job log."
+              else
+                  cat diff.md
+              fi
+          } >> "$GITHUB_STEP_SUMMARY"
