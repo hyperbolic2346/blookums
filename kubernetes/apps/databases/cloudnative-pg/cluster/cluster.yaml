@@ -108,7 +108,7 @@ spec:
       # database's owner grants it (amounts, counts, states, timestamps —
       # never a buyer's or customer's details; CronJob
       # batcave/stockpile-rehearsal-grants, grafana-grants.sql). Its password
-      # is generated in-cluster, nothing in 1Password.
+      # is the 1Password item "stockpile-grafana".
       - name: stockpile_grafana
         ensure: present
         comment: Grafana, read-only, some columns of the stockpile database
