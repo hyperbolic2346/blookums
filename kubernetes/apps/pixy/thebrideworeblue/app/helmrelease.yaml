@@ -39,7 +39,7 @@ spec:
           main:
             image:
               repository: ghcr.io/hyperbolic2346/thebrideworeblue
-              tag: sha-050f120
+              tag: sha-daf8887
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
