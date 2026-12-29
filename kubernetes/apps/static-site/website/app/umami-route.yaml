@@ -1,0 +1,47 @@
+---
+# Visit statistics served from the site's own domain. Loaded from the Umami
+# host instead, the page asks people on the home network for access to local
+# devices (that name resolves to a LAN address there), and ad blockers block
+# it. Only these two exact paths are forwarded: the Umami dashboard is not
+# reachable here. The ReferenceGrant is in the observability namespace.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: static-site-stats
+  namespace: static-site
+spec:
+  parentRefs:
+    - name: external
+      namespace: kube-system
+      sectionName: https-static-site-bare
+  hostnames:
+    - ${SECRET_DOMAIN_STATIC}
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /_s/p.js
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /script.js
+      backendRefs:
+        - name: umami
+          namespace: observability
+          port: 3000
+    - matches:
+        - path:
+            type: Exact
+            value: /_s/api/send
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /api/send
+      backendRefs:
+        - name: umami
+          namespace: observability
+          port: 3000
