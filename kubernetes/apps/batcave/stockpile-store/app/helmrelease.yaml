@@ -64,7 +64,7 @@ spec:
           main:
             image:
               repository: ghcr.io/nerdbucketinc/stockpile-api
-              tag: 1.0.51 # {"$imagepolicy": "flux-system:stockpile-api:tag"}
+              tag: 1.0.52 # {"$imagepolicy": "flux-system:stockpile-api:tag"}
             command: ["node", "dist/main.js"]
             env:
               API_MODE: "public"
