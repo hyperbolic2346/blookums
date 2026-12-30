@@ -2,10 +2,10 @@
 # stockpile#1375): the storefront and its public api. The shape staging has
 # run (apps/stockpile-staging), as its own release.
 #
-#   - Dark: no shop has a built-in address until stockpile#1376 ships and
-#     STOREFRONT_BASE_DOMAIN is set, so every host gets the storefront's plain
-#     404. Set that name only once the release that reads it is running: the
-#     public api refuses to start on a setting it doesn't know.
+#   - Shops' built-in addresses are under STOREFRONT_BASE_DOMAIN
+#     (stockpile#1376); a host no shop has gets the storefront's plain 404.
+#     Never roll back past Stockpile 1.0.50 with that name set: the public api
+#     refuses to start on a setting it doesn't know.
 #   - Apart from batcave/stockpile: a store pod that isn't ready never holds
 #     up, or rolls back, a release of the staff app. Both follow the same
 #     image policies, so they move to a new release together.
@@ -68,6 +68,8 @@ spec:
             env:
               API_MODE: "public"
               API_PORT: "8000"
+              # The same as the staff api's and workers' (batcave/stockpile).
+              STOREFRONT_BASE_DOMAIN: "${SECRET_DOMAIN_STOCKPILE_SHOPS}"
             envFrom:
               - secretRef:
                   name: stockpile-public-secret
