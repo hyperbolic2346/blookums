@@ -49,7 +49,8 @@ spec:
     controllers:
       # stockpile API_MODE=public: the staff api's image, only /api/storefront
       # and the health checks. No migrate step, no worker, no envFrom of the
-      # staff Secret: its Secret holds DATABASE_URL and nothing else.
+      # staff Secret: its Secret holds DATABASE_URL and the photo bucket's
+      # read-only login, nothing else.
       public-api:
         annotations:
           reloader.stakater.com/auto: "true"

@@ -3,7 +3,8 @@
 # also say where each may go: they face the public.
 #
 # The public api: accepts only the storefront pods (and the kubelet's probes),
-# and talks only to Postgres. DNS is how it finds Postgres.
+# and talks only to Postgres and the photo bucket (Cloudflare R2). DNS is how it
+# finds them.
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -36,6 +37,10 @@ spec:
               protocol: UDP
             - port: "53"
               protocol: TCP
+          # Cilium's DNS proxy learns the toFQDNs address below from these.
+          rules:
+            dns:
+              - matchPattern: "*"
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: databases
@@ -44,6 +49,14 @@ spec:
       toPorts:
         - ports:
             - port: "5432"
+              protocol: TCP
+    # The distributors' photos (stockpile docs/photo-storage.md). R2's address
+    # has the account's id first; the login opens the photo bucket only.
+    - toFQDNs:
+        - matchPattern: "*.r2.cloudflarestorage.com"
+      toPorts:
+        - ports:
+            - port: "443"
               protocol: TCP
 ---
 # The storefront: reached through the gateway, and talks only to the public
