@@ -63,6 +63,8 @@ spec:
           io.cilium/lb-public: "true"
         annotations:
           io.cilium/lb-ipam-ips: "99.136.248.253"
+          # Shares this IP with the vulture Minecraft server (TCP 25565).
+          lbipam.cilium.io/sharing-key: prohacker-vulture
         ports:
           steam1:
             port: 2456
