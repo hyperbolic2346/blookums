@@ -14,7 +14,7 @@ spec:
     replicaCount: 1
     image:
       repository: itzg/minecraft-server
-      tag: 2026.12.1-java21
+      tag: 2026.12.1-java25
 
     resources:
       requests:
@@ -59,7 +59,8 @@ spec:
       # This must be overridden, since we can't accept this for the user.
       eula: 'TRUE'
       # One of: LATEST, SNAPSHOT, or a specific version (ie: "1.7.9").
-      version: 1.21.8
+      # Newest version Dynmap supports; check its release notes before raising this.
+      version: "26.4.1"
       # This can be one of "VANILLA", "FORGE", "SPIGOT", "BUKKIT", "PAPER", "FTBA", "SPONGEVANILLA"
       type: PAPER
       # If type is set to FORGE, this sets the version; this is ignored if forgeInstallerUrl is set
@@ -157,10 +158,10 @@ spec:
       externalIPs:
 
       modUrls:
-       # renovate: datasource=github-tags depName=webbukkit/dynmap
-       - https://dynmap.us/builds/dynmap/Dynmap-3.8-spigot.jar
+       # Community Edition: the maintained Dynmap releases, needed for 26.x.
+       - https://github.com/webbukkit/dynmap/releases/download/ce-3.11.0/Dynmap-CE-3.11.0-spigot.jar
        - https://github.com/flokol120/Spigot-Item-Chest-Sorter/releases/download/1.14.6/ItemChestSorter-1.14.6.jar
-       - https://hangarcdn.papermc.io/plugins/pop4959/Chunky/versions/1.4.40/PAPER/Chunky-Bukkit-1.4.40.jar
+       - https://cdn.modrinth.com/data/fALzjamp/versions/OHR5NWjD/Chunky-Paper-1.5.123.jar
 
       rcon:
         # If you enable this, make SURE to change your password below.
