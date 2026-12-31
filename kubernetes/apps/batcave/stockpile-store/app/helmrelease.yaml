@@ -59,6 +59,15 @@ spec:
           surge: 1
           unavailable: 0
         pod:
+          # CoreDNS autopath answers the first search-path lookup itself, so with
+          # ndots:5 Cilium files the photo bucket under
+          # <name>.batcave.svc.cluster.local and the toFQDNs rule in
+          # networkpolicy.yaml never matches: every photo times out. ndots:1 asks
+          # for the real name first. Postgres is named here in full.
+          dnsConfig:
+            options:
+              - name: ndots
+                value: "1"
           terminationGracePeriodSeconds: 30
         containers:
           main:
