@@ -54,6 +54,9 @@ spec:
     serviceAnnotations:
       io.cilium/lb-ipam-ips: "99.136.248.253"
       lbipam.cilium.io/sharing-key: prohacker-vulture
+      # LAN DNS (k8s-gateway) answers for the whole domain and does not read
+      # DNSEndpoints, so without this the name only resolves off the LAN.
+      coredns.io/hostname: "vulture-mc.${SECRET_DOMAIN}"
 
     minecraftServer:
       # This must be overridden, since we can't accept this for the user.
