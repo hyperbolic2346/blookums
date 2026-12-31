@@ -958,7 +958,7 @@ spec:
         {
           "title": "Cicada Status",
           "type": "stat",
-          "gridPos": { "h": 4, "w": 5, "x": 0, "y": 0 },
+          "gridPos": { "h": 4, "w": 4, "x": 0, "y": 0 },
           "datasource": { "type": "prometheus", "uid": "$${DS_PROMETHEUS}" },
           "fieldConfig": {
             "defaults": {
@@ -982,7 +982,7 @@ spec:
         {
           "title": "Armadillo Status",
           "type": "stat",
-          "gridPos": { "h": 4, "w": 5, "x": 5, "y": 0 },
+          "gridPos": { "h": 4, "w": 4, "x": 4, "y": 0 },
           "datasource": { "type": "prometheus", "uid": "$${DS_PROMETHEUS}" },
           "fieldConfig": {
             "defaults": {
@@ -1030,7 +1030,7 @@ spec:
         {
           "title": "Scorpion Status",
           "type": "stat",
-          "gridPos": { "h": 4, "w": 5, "x": 10, "y": 0 },
+          "gridPos": { "h": 4, "w": 4, "x": 8, "y": 0 },
           "datasource": { "type": "prometheus", "uid": "$${DS_PROMETHEUS}" },
           "fieldConfig": {
             "defaults": {
@@ -1054,7 +1054,7 @@ spec:
         {
           "title": "Owen Status",
           "type": "stat",
-          "gridPos": { "h": 4, "w": 5, "x": 15, "y": 0 },
+          "gridPos": { "h": 4, "w": 4, "x": 12, "y": 0 },
           "datasource": { "type": "prometheus", "uid": "$${DS_PROMETHEUS}" },
           "fieldConfig": {
             "defaults": {
@@ -1076,9 +1076,33 @@ spec:
           ]
         },
         {
+          "title": "Vulture Status",
+          "type": "stat",
+          "gridPos": { "h": 4, "w": 4, "x": 16, "y": 0 },
+          "datasource": { "type": "prometheus", "uid": "$${DS_PROMETHEUS}" },
+          "fieldConfig": {
+            "defaults": {
+              "mappings": [
+                { "options": { "1": { "color": "green", "index": 0, "text": "ONLINE" } }, "type": "value" },
+                { "options": { "0": { "color": "red", "index": 1, "text": "OFFLINE" } }, "type": "value" }
+              ],
+              "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+            },
+            "overrides": []
+          },
+          "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "value" },
+          "targets": [
+            {
+              "expr": "minecraft_status_healthy{server_host=~\"vulture.*\"}",
+              "legendFormat": "Vulture",
+              "refId": "A"
+            }
+          ]
+        },
+        {
           "title": "Cicada Players",
           "type": "stat",
-          "gridPos": { "h": 4, "w": 5, "x": 0, "y": 4 },
+          "gridPos": { "h": 4, "w": 4, "x": 0, "y": 4 },
           "datasource": { "type": "prometheus", "uid": "$${DS_PROMETHEUS}" },
           "fieldConfig": {
             "defaults": {
@@ -1098,7 +1122,7 @@ spec:
         {
           "title": "Armadillo Players",
           "type": "stat",
-          "gridPos": { "h": 4, "w": 5, "x": 5, "y": 4 },
+          "gridPos": { "h": 4, "w": 4, "x": 4, "y": 4 },
           "datasource": { "type": "prometheus", "uid": "$${DS_PROMETHEUS}" },
           "fieldConfig": {
             "defaults": {
@@ -1138,7 +1162,7 @@ spec:
         {
           "title": "Scorpion Players",
           "type": "stat",
-          "gridPos": { "h": 4, "w": 5, "x": 10, "y": 4 },
+          "gridPos": { "h": 4, "w": 4, "x": 8, "y": 4 },
           "datasource": { "type": "prometheus", "uid": "$${DS_PROMETHEUS}" },
           "fieldConfig": {
             "defaults": {
@@ -1158,7 +1182,7 @@ spec:
         {
           "title": "Owen Players",
           "type": "stat",
-          "gridPos": { "h": 4, "w": 5, "x": 15, "y": 4 },
+          "gridPos": { "h": 4, "w": 4, "x": 12, "y": 4 },
           "datasource": { "type": "prometheus", "uid": "$${DS_PROMETHEUS}" },
           "fieldConfig": {
             "defaults": {
@@ -1171,6 +1195,26 @@ spec:
             {
               "expr": "minecraft_status_players_online_count{server_host=~\"owen.*\"}",
               "legendFormat": "Owen Players",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "title": "Vulture Players",
+          "type": "stat",
+          "gridPos": { "h": 4, "w": 4, "x": 16, "y": 4 },
+          "datasource": { "type": "prometheus", "uid": "$${DS_PROMETHEUS}" },
+          "fieldConfig": {
+            "defaults": {
+              "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }, { "color": "green", "value": 1 }] }
+            },
+            "overrides": []
+          },
+          "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "value" },
+          "targets": [
+            {
+              "expr": "minecraft_status_players_online_count{server_host=~\"vulture.*\"}",
+              "legendFormat": "Vulture Players",
               "refId": "A"
             }
           ]
@@ -1315,6 +1359,7 @@ spec:
             { "expr": "kube_deployment_status_replicas_unavailable{namespace=\"gaming\", deployment=\"scorpion-minecraft\"}", "legendFormat": "Scorpion (MC)", "refId": "E" },
             { "expr": "kube_deployment_status_replicas_unavailable{namespace=\"gaming\", deployment=\"skyblock-minecraft\"}", "legendFormat": "SkyBlock (MC)", "refId": "F" },
             { "expr": "kube_deployment_status_replicas_unavailable{namespace=\"gaming\", deployment=\"owen-minecraft\"}", "legendFormat": "Owen (MC)", "refId": "K" },
+            { "expr": "kube_deployment_status_replicas_unavailable{namespace=\"gaming\", deployment=\"vulture-minecraft\"}", "legendFormat": "Vulture (MC)", "refId": "L" },
             { "expr": "kube_deployment_status_replicas_unavailable{namespace=\"gaming\", deployment=\"clean-slate-factorio-server-charts\"}", "legendFormat": "Factorio", "refId": "G" },
             { "expr": "kube_deployment_status_replicas_unavailable{namespace=\"gaming\", deployment=\"minion-valheim\"}", "legendFormat": "Valheim", "refId": "H" },
             { "expr": "kube_deployment_status_replicas_unavailable{namespace=\"gaming\", deployment=\"sandstorm\"}", "legendFormat": "Sandstorm", "refId": "I" },
@@ -1338,7 +1383,8 @@ spec:
             { "expr": "minecraft_status_players_online_count{server_host=~\"armadillo.*\"}", "legendFormat": "Armadillo", "refId": "B" },
             { "expr": "minecraft_status_players_online_count{server_host=~\"bedrock.*\"}", "legendFormat": "Bedrock", "refId": "C" },
             { "expr": "minecraft_status_players_online_count{server_host=~\"owen.*\"}", "legendFormat": "Owen", "refId": "D" },
-            { "expr": "minecraft_status_players_online_count{server_host=~\"scorpion.*\"}", "legendFormat": "Scorpion", "refId": "E" }
+            { "expr": "minecraft_status_players_online_count{server_host=~\"scorpion.*\"}", "legendFormat": "Scorpion", "refId": "E" },
+            { "expr": "minecraft_status_players_online_count{server_host=~\"vulture.*\"}", "legendFormat": "Vulture", "refId": "F" }
           ]
         },
         {
@@ -1438,6 +1484,7 @@ spec:
             { "expr": "kube_deployment_status_replicas_available{namespace=\"gaming\", deployment=\"cicada-minecraft\"}", "legendFormat": "Cicada (MC)", "refId": "C" },
             { "expr": "kube_deployment_status_replicas_available{namespace=\"gaming\", deployment=\"newworld2023-minecraft\"}", "legendFormat": "NewWorld (MC)", "refId": "D" },
             { "expr": "kube_deployment_status_replicas_available{namespace=\"gaming\", deployment=\"scorpion-minecraft\"}", "legendFormat": "Scorpion (MC)", "refId": "E" },
+            { "expr": "kube_deployment_status_replicas_available{namespace=\"gaming\", deployment=\"vulture-minecraft\"}", "legendFormat": "Vulture (MC)", "refId": "K" },
             { "expr": "kube_deployment_status_replicas_available{namespace=\"gaming\", deployment=\"skyblock-minecraft\"}", "legendFormat": "SkyBlock (MC)", "refId": "F" },
             { "expr": "kube_deployment_status_replicas_available{namespace=\"gaming\", deployment=\"clean-slate-factorio-server-charts\"}", "legendFormat": "Factorio", "refId": "G" },
             { "expr": "kube_deployment_status_replicas_available{namespace=\"gaming\", deployment=\"minion-valheim\"}", "legendFormat": "Valheim", "refId": "H" },
