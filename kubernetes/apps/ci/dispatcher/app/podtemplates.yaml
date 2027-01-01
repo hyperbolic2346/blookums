@@ -302,7 +302,7 @@ template:
             readOnly: true
     containers:
       - name: push
-        image: ghcr.io/regclient/regctl:v0.12.0-alpine@sha256:9e642a78893563b4c1d067b7bd2b633a49159811558028ac96218519eb211a24
+        image: ghcr.io/regclient/regctl:v0.12.1-alpine@sha256:bf2e879cfff70af635d958c9ad7b7026453f7316545dc358a05715fe9d47c017
         command: ["sh", "-c"]
         args:
           - |
