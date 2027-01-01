@@ -28,7 +28,7 @@ spec:
           main:
             image:
               repository: ghcr.io/bigthundersr/onstar2mqtt
-              tag: 2.13.0@sha256:e385fabd7b5ebcea43c923544186313373c935de74c69295fe104f7ff8b37274
+              tag: 2.13.1@sha256:6330f817a353b224e0b1a33b75f376814aa4cf8a94576a3a7fbff3c4cf53146f
             env:
               TZ: ${TIMEZONE}
               # MQTT broker (reuse Mosquitto in-cluster)
