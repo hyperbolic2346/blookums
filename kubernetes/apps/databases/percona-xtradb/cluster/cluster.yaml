@@ -32,7 +32,7 @@ spec:
   haproxy:
     enabled: true
     size: 3
-    image: percona/haproxy:3.4.7
+    image: percona/haproxy:3.4.9
     resources:
       requests:
         cpu: 100m
