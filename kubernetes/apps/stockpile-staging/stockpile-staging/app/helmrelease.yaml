@@ -450,7 +450,7 @@ spec:
           main:
             image:
               repository: docker.io/axllent/mailpit
-              tag: v1.35.0@sha256:e8e223dffcee725fc0e54371980e4c640a8994bcc38426a381f71988ef0749ec
+              tag: v1.35.2@sha256:6193f8a6c9c055a0534a217790bfd6249f03d8ae08c3a12b92f6816c66459b88
             env:
               MP_SMTP_BIND_ADDR: "0.0.0.0:1025"
               MP_UI_BIND_ADDR: "0.0.0.0:8025"
