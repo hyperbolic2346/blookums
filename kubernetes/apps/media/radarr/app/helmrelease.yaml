@@ -45,7 +45,7 @@ spec:
           main:
             image:
               repository: ghcr.io/home-operations/radarr
-              tag: 7.1.0@sha256:d259bde2be6b1997c1832cf981d50017f919b305ed3dc9ce445c4661956553f3
+              tag: 7.2.0@sha256:fdb20f9fc00c36a098ba237c1d21e296e1234c8754ce07d828be164d19040b45
             env:
               TZ: ${TIMEZONE}
               # Radarr reads RADARR__<SECTION>__<KEY>; the older single-underscore
