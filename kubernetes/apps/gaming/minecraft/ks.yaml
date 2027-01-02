@@ -110,6 +110,16 @@ spec:
       # ~59% again. Cache PVC was deleted and recreated at 40Gi for headroom.
       # Long-term fix: move dynmap tiles to their own non-backed-up PVC.
       VOLSYNC_CACHE_CAPACITY: 40Gi
+  patches:
+    # Snapshot volume is ~1.6M files; default fsGroup policy Always recursively
+    # chowns it on every mover start (VolumePermissionChangeInProgress, ~1 min).
+    # Target kind only: patches run before postBuild, so the name is still ${APP}-r2.
+    - target:
+        kind: ReplicationSource
+      patch: |
+        - op: add
+          path: /spec/restic/moverSecurityContext/fsGroupChangePolicy
+          value: OnRootMismatch
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
